@@ -4,15 +4,17 @@
 
 A modular React (v5) dashboard covering the home overview, race forecasts, calendar, standings, drivers, teams, circuits, and **Ask** search[span_0](start_span)[span_0](end_span).
 
+
 ![APEX F1 Home Dashboard](img/preview-home.png)
 
 ## Screenshots
 
 | Race Forecast & Standings | Drivers & Teams | Circuits & Ask |
-| :---: | :---: | :---: |
+| <img width="1680" height="1050" alt="Screenshot 2026-12-24 at 15 53 10" src="https://github.com/user-attachments/assets/ed465829-742c-421b-9f2c-10ec8a60444e" /> |<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 15 54 03" src="https://github.com/user-attachments/assets/24bd2f88-3ac0-4f74-b673-7cbf7a233de5" />
+| <img width="1680" height="1050" alt="Screenshot 2026-12-24 at 15 54 22" src="https://github.com/user-attachments/assets/8558da73-82c5-44cb-94c6-e8ccede1a94d" />
+ |
 | ![Forecast and Standings](img/preview-forecast.png) | ![Drivers and Teams](img/preview-drivers.png) | ![Circuits and Ask](img/preview-circuits.png) |
 
-*(Tip: Replace the `img/preview-*.png` paths above by uploading screenshots to your `img/` folder or dragging them straight into the GitHub editor.)*
 
 ## Features
 - **Home Dashboard** — Snapshot overview of the current season[span_1](start_span)[span_1](end_span)
