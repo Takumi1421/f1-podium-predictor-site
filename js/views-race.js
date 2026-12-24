@@ -33,20 +33,20 @@
     const root = new URL("./", location.href);
     if (!forceBlob && "serviceWorker" in navigator && window.isSecureContext) {
       try {
-        await navigator.serviceWorker.register(new URL("video-sw.js", root), {scope:root.pathname});
-        const controlled = () => navigator.serviceWorker.controller?.scriptURL === new URL("video-sw.js", root).href;
+        await navigator.serviceWorker.register(new URL("video-sw-hd.js", root), {scope:root.pathname});
+        const controlled = () => navigator.serviceWorker.controller?.scriptURL === new URL("video-sw-hd.js", root).href;
         if (!controlled()) await new Promise((resolve, reject) => {
           const done = () => { if (controlled()) { clearTimeout(timer); navigator.serviceWorker.removeEventListener("controllerchange", change); resolve(); } };
           const change = () => done();
-          const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener("controllerchange", change); reject(new Error("Worker unavailable")); }, 8000);
+          const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener("controllerchange", change); reject(new Error("Worker unavailable")); }, 10000);
           navigator.serviceWorker.addEventListener("controllerchange", change); done();
         });
-        return {src:new URL("media/highlights-stream.mp4?v=18", root).href};
+        return {src:new URL("media/highlights-hd-stream.mp4?v=19", root).href};
       } catch (_) { if (signal.aborted) throw new Error("Cancelled"); }
     }
     const chunks = [];
-    for (let i=0; i<18; i++) {
-      const path = "media/highlights/part-" + String(i).padStart(2,"0") + ".bin";
+    for (let i=0; i<74; i++) {
+      const path = "media/highlights-hd/part-" + String(i).padStart(2,"0") + ".bin";
       const response = await fetch(new URL(path, root), {signal});
       if (!response.ok) throw new Error("Video unavailable");
       chunks.push(await response.arrayBuffer());
@@ -59,12 +59,28 @@
     const { useEffect, useRef } = A.R;
     const [src, setSrc] = useState(""), [ready, setReady] = useState(false);
     const [phase, setPhase] = useState(0), [run, setRun] = useState(0);
-    const [muted, setMuted] = useState(false), [needsPlay, setNeedsPlay] = useState(false);
-    const [error, setError] = useState(""), [ended, setEnded] = useState(false), [fallback, setFallback] = useState(false);
-    const stage = useRef(null), video = useRef(null);
+    const [muted, setMuted] = useState(false), [paused, setPaused] = useState(false);
+    const [error, setError] = useState(""), [fallback, setFallback] = useState(false);
+    const stage = useRef(null), video = useRef(null), started = useRef(false);
+    const scrollPaused = useRef(false), userPaused = useRef(false), soundChoice = useRef(null);
+
+    const startVideo = v => {
+      if (!v) return;
+      v.play().catch(() => {
+        if (!v.muted) {
+          v.muted = true; setMuted(true);
+          v.play().catch(() => setPaused(true));
+        } else setPaused(true);
+      });
+    };
+    const inRange = () => {
+      const rect = stage.current?.getBoundingClientRect();
+      return !!rect && rect.bottom > rect.height * .25 && rect.top < window.innerHeight;
+    };
     useEffect(() => {
       const abort = new AbortController(); let source;
-      setSrc(""); setReady(false); setPhase(0); setError(""); setNeedsPlay(false); setEnded(false);
+      started.current = false; scrollPaused.current = false;
+      setSrc(""); setReady(false); setPhase(0); setError(""); setPaused(false);
       videoSource(abort.signal, fallback).then(result => {
         if (abort.signal.aborted) { result.revoke?.(); return; }
         source = result; setSrc(result.src);
@@ -75,61 +91,82 @@
       const header = document.querySelector(".top");
       if (header && stage.current) stage.current.style.setProperty("--hero-nav-height", header.getBoundingClientRect().height + "px");
       const scroll = () => {
-        const rect = stage.current?.getBoundingClientRect();
         document.body.classList.toggle("race-video-at-top", window.scrollY < 24);
-        if (rect && rect.bottom <= rect.height * .25 && video.current && !video.current.paused) video.current.pause();
+        const v = video.current;
+        if (!v || !started.current) return;
+        if (!inRange() || document.hidden) {
+          if (!v.paused) { scrollPaused.current = true; v.pause(); }
+        } else if (scrollPaused.current && !userPaused.current) {
+          scrollPaused.current = false; startVideo(v);
+        }
       };
-      scroll(); window.addEventListener("scroll", scroll, {passive:true}); window.addEventListener("resize", scroll);
-      return () => { window.removeEventListener("scroll", scroll); window.removeEventListener("resize", scroll); document.body.classList.remove("race-video-at-top"); };
+      const unlock = event => {
+        if (!event.isTrusted || event.target?.closest?.(".race-film-tools")) return;
+        if (soundChoice.current !== null) return;
+        const v = video.current;
+        if (!v) return;
+        soundChoice.current = true; v.muted = false; setMuted(false);
+        if (started.current && inRange() && !userPaused.current) startVideo(v);
+      };
+      scroll();
+      window.addEventListener("scroll", scroll, {passive:true});
+      window.addEventListener("resize", scroll);
+      document.addEventListener("visibilitychange", scroll);
+      document.addEventListener("pointerdown", unlock, true);
+      document.addEventListener("keydown", unlock, true);
+      return () => {
+        window.removeEventListener("scroll", scroll); window.removeEventListener("resize", scroll);
+        document.removeEventListener("visibilitychange", scroll);
+        document.removeEventListener("pointerdown", unlock, true); document.removeEventListener("keydown", unlock, true);
+        document.body.classList.remove("race-video-at-top");
+      };
     }, []);
     useEffect(() => {
       if (!ready || error) return;
-      const green = setTimeout(() => setPhase(1), matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 1250);
-      const start = setTimeout(() => setPhase(2), matchMedia("(prefers-reduced-motion: reduce)").matches ? 200 : 1750);
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const green = setTimeout(() => setPhase(1), reduced ? 100 : 1250);
+      const start = setTimeout(() => setPhase(2), reduced ? 200 : 1750);
       return () => { clearTimeout(green); clearTimeout(start); };
     }, [ready, error]);
     useEffect(() => {
-      if (phase !== 2 || !video.current) return;
-      const v = video.current; let live = true;
-      const rect = stage.current.getBoundingClientRect();
-      if (rect.bottom <= rect.height * .25) { setNeedsPlay(true); return; }
-      v.muted = false;
-      v.play().catch(() => {
-        if (!live) return;
-        v.muted = true; setMuted(true);
-        v.play().catch(() => { if (live) setNeedsPlay(true); });
-      });
-      return () => { live = false; };
+      const v = video.current;
+      if (phase !== 2 || !v) return;
+      started.current = true;
+      v.muted = soundChoice.current === false; setMuted(v.muted);
+      if (inRange() && !document.hidden) startVideo(v);
+      else scrollPaused.current = true;
     }, [phase]);
-    const sound = () => {
-      if (!video.current) return;
-      video.current.muted = !video.current.muted; setMuted(video.current.muted);
+    const toggleSound = () => {
+      const v = video.current; if (!v) return;
+      v.muted = !v.muted; soundChoice.current = !v.muted; setMuted(v.muted);
     };
-    const play = () => {
-      if (!video.current) return;
-      video.current.muted = false; setMuted(false);
-      video.current.play().then(() => setNeedsPlay(false)).catch(() => setNeedsPlay(true));
+    const togglePause = () => {
+      const v = video.current; if (!v) return;
+      if (userPaused.current || v.paused) {
+        userPaused.current = false;
+        if (inRange()) { scrollPaused.current = false; startVideo(v); }
+        else scrollPaused.current = true;
+      } else { userPaused.current = true; scrollPaused.current = false; v.pause(); }
     };
-    const replay = () => {
-      if (!video.current) return;
-      video.current.pause(); video.current.currentTime = 0; setEnded(false); setNeedsPlay(false); setPhase(0);
-      setReady(false); requestAnimationFrame(() => setReady(true));
-    };
-    return html`<section class="race-video-stage" ref=${stage} aria-label="Abu Dhabi race highlights">
-      ${src ? html`<video ref=${video} class="race-screen-video" src=${src} preload="auto" playsInline controls=${phase === 2}
-        onCanPlay=${() => setReady(true)} onVolumeChange=${e => setMuted(e.currentTarget.muted)}
-        onPlaying=${() => { setNeedsPlay(false); setEnded(false); }}
-        onEnded=${() => setEnded(true)}
-        onError=${() => { if (!fallback) setFallback(true); else setError("The race video could not play."); }} />` : null}
-      ${phase < 2 || error ? html`<div class="race-start-overlay">
-        <div class=${"race-start-dots " + (phase === 1 ? "green" : "")} role="img" aria-label=${phase === 1 ? "Green start lights" : "Five red start lights"}>
-          ${[0,1,2,3,4].map(i => html`<span key=${i}></span>`)}
-        </div>
-        ${error ? html`<div class="video-load-error" role="alert"><p>${error}</p><button onClick=${() => { setFallback(false); setRun(n => n+1); }}>Retry</button></div>` : null}
+    return html`<section class="race-film" aria-label="Abu Dhabi race highlights">
+      <div class="race-video-stage" ref=${stage}>
+        ${src ? html`<video ref=${video} class="race-screen-video" src=${src} preload="auto" playsInline loop
+          disablePictureInPicture disableRemotePlayback tabIndex="-1"
+          onCanPlay=${() => setReady(true)} onVolumeChange=${e => setMuted(e.currentTarget.muted)}
+          onPlay=${() => setPaused(false)} onPause=${() => setPaused(true)}
+          onError=${() => { if (!fallback) setFallback(true); else setError("The race video could not load."); }} />` : null}
+        ${phase < 2 || error ? html`<div class="race-start-overlay">
+          <div class=${"race-start-dots " + (phase === 1 ? "green" : "")} role="img" aria-label=${phase === 1 ? "Green start lights" : "Five red start lights"}>
+            ${[0,1,2,3,4].map(i => html`<span key=${i}></span>`)}
+          </div>
+          ${error ? html`<div class="video-load-error" role="alert"><p>${error}</p><button onClick=${() => { setFallback(false); setRun(n => n+1); }}>Retry</button></div>` : null}
+        </div>` : null}
+      </div>
+      ${phase === 2 ? html`<div class="race-film-tools" aria-label="Race film preferences">
+        <span>Race film · Abu Dhabi</span>
+        <button onClick=${toggleSound}>${muted ? "Enable sound" : "Mute sound"}</button>
+        <button onClick=${togglePause}>${paused ? "Resume motion" : "Pause motion"}</button>
       </div>` : null}
-      ${phase === 2 && needsPlay ? html`<button class="video-center-action" onClick=${play}>Play with sound</button>` : null}
-      ${phase === 2 && ended ? html`<button class="video-center-action" onClick=${replay}>Replay highlights</button>` : null}
-      ${phase === 2 && muted && !needsPlay && !ended ? html`<button class="video-sound-action" onClick=${sound}>Enable sound</button>` : null}
     </section>`;
   }
 

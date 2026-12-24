@@ -13,3 +13,7 @@ The homepage also offers a local file preview. A selected file stays in the visi
 ## Supplied Abu Dhabi highlights
 
 The user-supplied 2026 Abu Dhabi highlights are stored in `media/highlights/part-*.bin` as consecutive parts of a 720p H.264/AAC MP4. The original audio is retained. `video-sw.js` serves byte ranges to the homepage player. The original file was 1080p; it was compressed for GitHub Pages hosting. Confirm the necessary rights for public distribution.
+
+## Original HD film
+
+The homepage now streams the supplied 1920×1080, 50 fps H.264/AAC file without re-encoding. Its consecutive parts are in `media/highlights-hd/` and `video-sw-hd.js` serves byte ranges. The previous 720p parts remain for older cached pages.

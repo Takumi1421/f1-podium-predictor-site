@@ -600,3 +600,11 @@ html.light{--accent:#c90800}
 .video-load-error p{margin-bottom:10px}
 @media(max-width:700px) and (orientation:portrait){.race-screen-video{object-fit:contain}}
 @media(prefers-reduced-motion:reduce){.race-start-dots span{transition:none}}
+
+/* Film preferences sit with the page content, outside the full-screen film. */
+.race-screen-video{pointer-events:none}
+.race-film-tools{display:flex;align-items:center;gap:16px;padding:12px clamp(16px,4vw,64px);color:var(--ink-3,#b8bec8);background:var(--surface,#25272a);font-size:.85rem;border-bottom:2px solid #f12519}
+.race-film-tools span{margin-right:auto;font-weight:600}
+.race-film-tools button{background:none;border:0;color:var(--ink,#fff);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+.race-film-tools button:focus-visible{outline:2px solid #ff5146;outline-offset:3px}
+@media(max-width:500px){.race-film-tools{gap:8px;flex-wrap:wrap}}
