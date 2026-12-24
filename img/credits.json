@@ -21,11 +21,11 @@
     "v": 2
   },
   "drivers/hadjar.jpg": {
-    "title": "File:Isack Hadjar 2022.JPG",
-    "author": "Lukas Raich",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Isack_Hadjar_2022.JPG",
-    "verified": "legacy title match"
+    "title": "Isack Hadjar — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 3
   },
   "drivers/leclerc.jpg": {
     "title": "Charles Leclerc — user-supplied photo",
@@ -84,18 +84,18 @@
     "v": 2
   },
   "drivers/lawson.jpg": {
-    "title": "File:Liam Lawson at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7793).jpg",
-    "author": "Yu Chu Chin",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Liam_Lawson_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk,_Melbourne_(028A7793).jpg",
-    "verified": "legacy title match"
+    "title": "Liam Lawson — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 3
   },
   "drivers/lindblad.jpg": {
-    "title": "File:Arvid Lindblad at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7832).jpg",
-    "author": "Yu Chu Chin",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Arvid_Lindblad_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk,_Melbourne_(028A7832).jpg",
-    "verified": "legacy title match"
+    "title": "Arvid Lindblad — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 3
   },
   "drivers/ocon.jpg": {
     "title": "File:Esteban Ocon 2017 Malaysia 1.jpg",
@@ -116,7 +116,7 @@
     "author": "Liauzh",
     "license": "CC BY 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Alpine_-_Pierre_Gasly_-_Qualifying.jpg",
-    "verified": "legacy title match"
+    "verified": "pending"
   },
   "drivers/colapinto.jpg": {
     "title": "File:Franco Colapinto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8698) cropped.jpg",
@@ -126,11 +126,11 @@
     "verified": "legacy title match"
   },
   "drivers/hulkenberg.jpg": {
-    "title": "File:2019 Formula One tests Barcelona, Hulkenberg (40287128313).jpg",
-    "author": "Marc Alvarado",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:2019_Formula_One_tests_Barcelona,_Hulkenberg_(40287128313).jpg",
-    "verified": "legacy title match"
+    "title": "Nico Hülkenberg — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 3
   },
   "drivers/bortoleto.jpg": {
     "title": "Gabriel Bortoleto — user-supplied photo",
@@ -670,5 +670,12 @@
     "license": "CC BY-SA 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Zolder_racetrack_aerial.jpg",
     "verified": "pending"
+  },
+  "drivers/gasly.png": {
+    "title": "Pierre Gasly — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 3
   }
 }
