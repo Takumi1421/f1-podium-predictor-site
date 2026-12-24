@@ -29,177 +29,107 @@
     return html`<div><small>Forecast for race day</small><b class="num">${Math.round(w.temperature_min_c)}–${Math.round(w.temperature_max_c)} °C, ${w.precipitation_probability_max}% rain, wind ${Math.round(w.wind_speed_max_kmh)} km/h</b></div>`;
   }
 
-  function StartGantry({ phase }) {
-    return html`<div class=${"gantry-wrap " + (phase >= 6 ? "departing" : "")} aria-hidden="true">
-      <svg class="start-gantry" viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="beam-metal" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#8b939a"/><stop offset=".08" stopColor="#444b52"/><stop offset=".19" stopColor="#22282e"/>
-            <stop offset=".7" stopColor="#14181d"/><stop offset=".92" stopColor="#353c43"/><stop offset="1" stopColor="#101419"/>
-          </linearGradient>
-          <linearGradient id="housing-face" x1="0" y1="0" x2="1" y2=".9">
-            <stop offset="0" stopColor="#4d555d"/><stop offset=".13" stopColor="#252a30"/><stop offset=".55" stopColor="#15191e"/>
-            <stop offset=".88" stopColor="#23282e"/><stop offset="1" stopColor="#0d1014"/>
-          </linearGradient>
-          <linearGradient id="visor-metal" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#555e66"/><stop offset=".18" stopColor="#2d343c"/><stop offset=".65" stopColor="#11151a"/><stop offset="1" stopColor="#07090c"/>
-          </linearGradient>
-          <radialGradient id="glass-off" cx=".34" cy=".22" r=".82">
-            <stop offset="0" stopColor="#343d44"/><stop offset=".24" stopColor="#21272d"/><stop offset=".66" stopColor="#13171b"/><stop offset="1" stopColor="#080a0d"/>
-          </radialGradient>
-          <radialGradient id="glass-red" cx=".46" cy=".43" r=".64">
-            <stop offset="0" stopColor="#ffb298"/><stop offset=".19" stopColor="#ff5038"/><stop offset=".55" stopColor="#f12416"/>
-            <stop offset=".82" stopColor="#8b130d"/><stop offset="1" stopColor="#300b09"/>
-          </radialGradient>
-          <radialGradient id="glass-green" cx=".46" cy=".43" r=".64">
-            <stop offset="0" stopColor="#e3ffb9"/><stop offset=".19" stopColor="#75f98a"/><stop offset=".55" stopColor="#23c95b"/>
-            <stop offset=".82" stopColor="#106633"/><stop offset="1" stopColor="#092718"/>
-          </radialGradient>
-          <pattern id="carbon-weave" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-            <path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#a1a9b0" opacity=".1"/>
-          </pattern>
-          <pattern id="led-array" width="5" height="5" patternUnits="userSpaceOnUse">
-            <circle cx="2.5" cy="2.5" r="1.15" fill="#fff" opacity=".38"/>
-            <circle cx="2.5" cy="3.4" r="1.1" fill="#240500" opacity=".26"/>
-          </pattern>
-          <filter id="assembly-shadow" x="-25%" y="-35%" width="150%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
-          <filter id="signal-bloom" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
-          <g id="signal-module">
-            <path d="M26 0h18v22H26z" fill="url(#beam-metal)" stroke="#646c74" strokeWidth="1.5"/>
-            <path d="M7 18h59l8 8v158l-8 8H7z" fill="#101318" stroke="#515960" strokeWidth="1.5"/>
-            <rect x="0" y="17" width="67" height="173" rx="8" fill="url(#housing-face)" stroke="#697179" strokeWidth="1.5"/>
-            <rect x="2" y="19" width="63" height="169" rx="7" fill="url(#carbon-weave)"/>
-            <path d="M5 25v155M62 25v155" stroke="#788087" opacity=".45"/>
-            ${[[7,25],[60,25],[7,182],[60,182]].map(([x,y]) => html`<g key=${x+"-"+y} transform=${"translate("+x+" "+y+")"}>
-              <circle r="2.8" fill="#0b0e11" stroke="#777e84" strokeWidth="1"/><path d="M-1.4 0h2.8" stroke="#aab0b5" strokeWidth=".8"/>
-            </g>`)}
-          </g>
-          <g id="signal-rim">
-            <circle r="28" fill="#080a0d" stroke="#626a72" strokeWidth="1.5"/>
-            <circle r="25" fill="url(#visor-metal)" stroke="#090b0e" strokeWidth="2"/>
-            <circle r="22.5" fill="#090b0e" stroke="#41484f" strokeWidth="1"/>
-          </g>
-          <g id="signal-hood">
-            <path d="M-26 1Q-33 -25 -12 -32Q0 -37 16 -30Q32 -22 26 1L21 -8Q17 -24 0 -24Q-17 -24 -21 -8Z"
-              fill="url(#visor-metal)" stroke="#383f46" strokeWidth="1.2"/>
-            <path d="M-22 -17Q-9 -34 10 -29" fill="none" stroke="#737c84" opacity=".55" strokeWidth="1.2"/>
-          </g>
-        </defs>
-        <path d="M24 36H876V63H24Z M230 70h440v158H230Z" fill="#000" opacity=".4" filter="url(#assembly-shadow)"/>
-        <path d="M8 25H892L900 34H0Z" fill="#555d64" stroke="#70777d" strokeWidth="1"/>
-        <path d="M0 34H900V59H0Z" fill="url(#beam-metal)" stroke="#242a30" strokeWidth="2"/>
-        <path d="M0 38H900M0 55H900" stroke="#858d94" opacity=".5" strokeWidth="1"/>
-        ${Array.from({length:28}, (_,i) => html`<path key=${i} d=${"M"+(i*33+2)+" 52l18 -12"} stroke="#737b82" strokeWidth="2.5" opacity=".65"/>`)}
-        <path d="M0 59H900V64H0Z" fill="#101419"/>
-        ${[0,1,2,3,4].map(i => {
-          const state = phase >= 6 ? "green" : phase > i ? "red" : "off";
-          return html`<g key=${i} class=${"signal-module " + state} transform=${"translate("+(234+i*90)+" 59)"}>
-            <use href="#signal-module"/>
-            ${[64,143].map(y => html`<g key=${y} transform=${"translate(33.5 "+y+")"}>
-              <use href="#signal-rim"/>
-              <circle r="19.5" fill="url(#glass-off)"/>
-              <g class="signal-illuminated">
-                <circle r="23" class="signal-bloom" filter="url(#signal-bloom)"/>
-                <circle r="19.5" class="signal-glass"/>
-                <circle r="18.5" fill="url(#led-array)" opacity=".7"/>
-              </g>
-              <path d="M-15 -10Q-5 -19 7 -15" fill="none" stroke="#fff" opacity=".2" strokeWidth="2" strokeLinecap="round"/>
-              <use href="#signal-hood"/>
-            </g>`)}
-          </g>`;
-        })}
-      </svg>
-    </div>`;
+  async function videoSource(signal, forceBlob = false) {
+    const root = new URL("./", location.href);
+    if (!forceBlob && "serviceWorker" in navigator && window.isSecureContext) {
+      try {
+        await navigator.serviceWorker.register(new URL("video-sw.js", root), {scope:root.pathname});
+        const controlled = () => navigator.serviceWorker.controller?.scriptURL === new URL("video-sw.js", root).href;
+        if (!controlled()) await new Promise((resolve, reject) => {
+          const done = () => { if (controlled()) { clearTimeout(timer); navigator.serviceWorker.removeEventListener("controllerchange", change); resolve(); } };
+          const change = () => done();
+          const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener("controllerchange", change); reject(new Error("Worker unavailable")); }, 8000);
+          navigator.serviceWorker.addEventListener("controllerchange", change); done();
+        });
+        return {src:new URL("media/highlights-stream.mp4?v=18", root).href};
+      } catch (_) { if (signal.aborted) throw new Error("Cancelled"); }
+    }
+    const chunks = [];
+    for (let i=0; i<18; i++) {
+      const path = "media/highlights/part-" + String(i).padStart(2,"0") + ".bin";
+      const response = await fetch(new URL(path, root), {signal});
+      if (!response.ok) throw new Error("Video unavailable");
+      chunks.push(await response.arrayBuffer());
+    }
+    const blobUrl = URL.createObjectURL(new Blob(chunks, {type:"video/mp4"}));
+    return {src:blobUrl, revoke:() => URL.revokeObjectURL(blobUrl)};
   }
 
-  function RaceHighlights({ race }) {
+  function RaceHighlights() {
     const { useEffect, useRef } = A.R;
+    const [src, setSrc] = useState(""), [ready, setReady] = useState(false);
     const [phase, setPhase] = useState(0), [run, setRun] = useState(0);
-    const [inView, setInView] = useState(false), [url, setUrl] = useState("");
-    const [playing, setPlaying] = useState(false), [muted, setMuted] = useState(true);
-    const [message, setMessage] = useState("");
-    const stage = useRef(null), video = useRef(null), localUrl = useRef(""), autoPaused = useRef(false);
-    const winner = race?.results?.[0], team = winner ? A.dcol(winner.driver, null, winner.constructor) : "#3872b9";
+    const [muted, setMuted] = useState(false), [needsPlay, setNeedsPlay] = useState(false);
+    const [error, setError] = useState(""), [ended, setEnded] = useState(false), [fallback, setFallback] = useState(false);
+    const stage = useRef(null), video = useRef(null);
     useEffect(() => {
-      let live = true;
-      fetch("./media/highlights.mp4", {method:"HEAD"}).then(r => {
-        if (live && r.ok && (r.headers.get("content-type") || "").startsWith("video/") && !localUrl.current) setUrl("./media/highlights.mp4");
-      }).catch(() => {});
-      return () => { live = false; if (localUrl.current) URL.revokeObjectURL(localUrl.current); };
+      const abort = new AbortController(); let source;
+      setSrc(""); setReady(false); setPhase(0); setError(""); setNeedsPlay(false); setEnded(false);
+      videoSource(abort.signal, fallback).then(result => {
+        if (abort.signal.aborted) { result.revoke?.(); return; }
+        source = result; setSrc(result.src);
+      }).catch(() => { if (!abort.signal.aborted) setError("The race video could not load."); });
+      return () => { abort.abort(); source?.revoke?.(); };
+    }, [run, fallback]);
+    useEffect(() => {
+      const header = document.querySelector(".top");
+      if (header && stage.current) stage.current.style.setProperty("--hero-nav-height", header.getBoundingClientRect().height + "px");
+      const scroll = () => {
+        const rect = stage.current?.getBoundingClientRect();
+        document.body.classList.toggle("race-video-at-top", window.scrollY < 24);
+        if (rect && rect.bottom <= rect.height * .25 && video.current && !video.current.paused) video.current.pause();
+      };
+      scroll(); window.addEventListener("scroll", scroll, {passive:true}); window.addEventListener("resize", scroll);
+      return () => { window.removeEventListener("scroll", scroll); window.removeEventListener("resize", scroll); document.body.classList.remove("race-video-at-top"); };
     }, []);
     useEffect(() => {
-      if (!("IntersectionObserver" in window)) { setInView(true); return; }
-      const observer = new IntersectionObserver(([entry]) => {
-        const on = entry.isIntersecting && entry.intersectionRatio >= .12;
-        setInView(on);
-        if (!on && video.current && !video.current.paused) { autoPaused.current = true; video.current.pause(); }
-      }, {threshold:.12});
-      observer.observe(stage.current);
-      return () => observer.disconnect();
-    }, []);
+      if (!ready || error) return;
+      const green = setTimeout(() => setPhase(1), matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 1250);
+      const start = setTimeout(() => setPhase(2), matchMedia("(prefers-reduced-motion: reduce)").matches ? 200 : 1750);
+      return () => { clearTimeout(green); clearTimeout(start); };
+    }, [ready, error]);
     useEffect(() => {
-      if (!inView || phase >= 7) return;
-      const timers = [];
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setPhase(7); return; }
-      setPhase(0);
-      for (let i=1;i<=5;i++) timers.push(setTimeout(() => setPhase(i), i*320));
-      timers.push(setTimeout(() => setPhase(6), 1950));
-      timers.push(setTimeout(() => setPhase(7), 2550));
-      return () => timers.forEach(clearTimeout);
-    }, [inView, run]);
-    useEffect(() => {
-      if (!video.current || phase < 7 || !inView) return;
-      if (autoPaused.current || !playing) {
-        autoPaused.current = false;
-        video.current.play().catch(() => setMessage("Press play to start the video."));
-      }
-    }, [phase, url, inView]);
-    const choose = e => {
-      const file = e.target.files?.[0]; if (!file) return;
-      if (localUrl.current) URL.revokeObjectURL(localUrl.current);
-      localUrl.current = URL.createObjectURL(file);
-      setUrl(localUrl.current); setPlaying(false); setMessage("");
-    };
+      if (phase !== 2 || !video.current) return;
+      const v = video.current; let live = true;
+      const rect = stage.current.getBoundingClientRect();
+      if (rect.bottom <= rect.height * .25) { setNeedsPlay(true); return; }
+      v.muted = false;
+      v.play().catch(() => {
+        if (!live) return;
+        v.muted = true; setMuted(true);
+        v.play().catch(() => { if (live) setNeedsPlay(true); });
+      });
+      return () => { live = false; };
+    }, [phase]);
     const sound = () => {
       if (!video.current) return;
-      video.current.muted = !video.current.muted;
-      setMuted(video.current.muted);
-      if (video.current.paused) video.current.play().catch(() => {});
+      video.current.muted = !video.current.muted; setMuted(video.current.muted);
+    };
+    const play = () => {
+      if (!video.current) return;
+      video.current.muted = false; setMuted(false);
+      video.current.play().then(() => setNeedsPlay(false)).catch(() => setNeedsPlay(true));
     };
     const replay = () => {
-      if (video.current) { video.current.pause(); video.current.currentTime = 0; }
-      setPlaying(false); setPhase(0); setRun(n => n+1);
+      if (!video.current) return;
+      video.current.pause(); video.current.currentTime = 0; setEnded(false); setNeedsPlay(false); setPhase(0);
+      setReady(false); requestAnimationFrame(() => setReady(true));
     };
-    const full = () => { stage.current?.requestFullscreen?.().catch(() => {}); };
-    return html`<section class="race-hero" aria-label="Race centre highlights">
-      <div class="race-hero-stage" ref=${stage} style=${{"--hero-team":team}}>
-        <div class="race-hero-art">
-          <div class="hero-track-lines" aria-hidden="true"></div>
-          <div class="hero-race-copy">
-            <p class="hero-eyebrow"><span></span> APEX F1 · Race centre</p>
-            <h1 class="display">${race?.race_name || "Race highlights"}</h1>
-            ${winner ? html`<p class="hero-winner">Race winner · ${winner.driver}</p>` : null}
-            <div class="hero-actions">
-              ${url && !playing ? html`<button class="hero-action primary" onClick=${() => { if (video.current) { video.current.muted = false; setMuted(false); video.current.play().catch(() => setMessage("Press play to start the video.")); } }}>Play with sound</button>` : null}
-              <label class="hero-action local-video-picker">${url ? "Replace video" : "Choose highlights video"}<input type="file" accept="video/*" onChange=${choose}/></label>
-              <button class="hero-action" onClick=${replay}>Replay start</button>
-            </div>
-            ${!url ? html`<p class="hero-note">Highlights playback requires a video you have permission to use.</p>` : null}
-            ${message ? html`<p class="hero-note" role="status">${message}</p>` : null}
-          </div>
-          ${winner ? html`<div class="hero-portrait"><${A.Portrait} name=${winner.driver} alt="" /></div>` : null}
+    return html`<section class="race-video-stage" ref=${stage} aria-label="Abu Dhabi race highlights">
+      ${src ? html`<video ref=${video} class="race-screen-video" src=${src} preload="auto" playsInline controls=${phase === 2}
+        onCanPlay=${() => setReady(true)} onVolumeChange=${e => setMuted(e.currentTarget.muted)}
+        onPlaying=${() => { setNeedsPlay(false); setEnded(false); }}
+        onEnded=${() => setEnded(true)}
+        onError=${() => { if (!fallback) setFallback(true); else setError("The race video could not play."); }} />` : null}
+      ${phase < 2 || error ? html`<div class="race-start-overlay">
+        <div class=${"race-start-dots " + (phase === 1 ? "green" : "")} role="img" aria-label=${phase === 1 ? "Green start lights" : "Five red start lights"}>
+          ${[0,1,2,3,4].map(i => html`<span key=${i}></span>`)}
         </div>
-        ${url ? html`<video key=${url} ref=${video} class=${"race-hero-video " + (playing ? "is-playing" : "")}
-          src=${url} muted=${muted} playsInline controls
-          onPlay=${() => { setPlaying(true); setMessage(""); }}
-          onPause=${() => setPlaying(false)} onVolumeChange=${e => setMuted(e.currentTarget.muted)}
-          onError=${() => { setPlaying(false); setMessage("This video format could not be played. Choose another file."); }} />` : null}
-        ${phase < 7 ? html`<${StartGantry} phase=${phase} />` : null}
-        <div class="hero-tools">
-          ${url ? html`<button onClick=${sound}>${muted ? "Enable sound" : "Mute"}</button>` : null}
-          <button onClick=${full}>Fullscreen</button>
-        </div>
-      </div>
+        ${error ? html`<div class="video-load-error" role="alert"><p>${error}</p><button onClick=${() => { setFallback(false); setRun(n => n+1); }}>Retry</button></div>` : null}
+      </div>` : null}
+      ${phase === 2 && needsPlay ? html`<button class="video-center-action" onClick=${play}>Play with sound</button>` : null}
+      ${phase === 2 && ended ? html`<button class="video-center-action" onClick=${replay}>Replay highlights</button>` : null}
+      ${phase === 2 && muted && !needsPlay && !ended ? html`<button class="video-sound-action" onClick=${sound}>Enable sound</button>` : null}
     </section>`;
   }
 
@@ -278,7 +208,7 @@
     const race = next.data && next.data.race, preds = (pred.data && pred.data.predictions) || [];
     const days = race ? A.daysUntil(race.date) : null;
     return html`<main id="main">
-      <${RaceHighlights} race=${last.data} />
+      <${RaceHighlights} />
       <${HomeFeature} race=${race} predictions=${preds} report=${rep.data} last=${last.data} />
       <${ExploreLinks} />
 
