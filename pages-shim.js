@@ -31,7 +31,7 @@
         try { return json(await ask(JSON.parse(options.body).question || "")); }
         catch (_) { return new Response("Snapshot unavailable", {status: 503}); }
       }
-      if (options?.method && options.method !== "GET") return new Response("Read-only snapshot", {status: 405});
+      if (options?.method && options.method !== "GET") return new Response(JSON.stringify({detail: "Grid recalculation requires the FastAPI server."}), {status: 503, headers: {"Content-Type": "application/json"}});
       return originalFetch("." + input + ".json", options);
     }
     return originalFetch(input, options);
