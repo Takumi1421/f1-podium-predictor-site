@@ -4,19 +4,20 @@
 
 A modular React (v5) dashboard covering the home overview, race forecasts, calendar, standings, drivers, teams, circuits, and **Ask** search[span_6](start_span)[span_6](end_span).
 
-![APEX F1 Home Dashboard](img/preview-home.png)
-*(Replace with: `Screenshot 2026-12-24 at 16.13.59.png`)*
+![APEX F1 Home Dashboard]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 13 59" src="https://github.com/user-attachments/assets/084ede57-528a-487f-914d-0b036600c7a7" />
 
 ## Screenshots
 
 | Race Forecast & Report Card | 2026 Drivers Grid |
 | :---: | :---: |
-| ![Forecast](img/preview-forecast.png) | ![Drivers](img/preview-drivers.png) |
-| *(Replace with: `16.14.06.png`)* | *(Replace with: `16.14.23.png`)* |
+| ![Forecast]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 06" src="https://github.com/user-attachments/assets/fc5d0188-c377-4270-bd97-6fc25a2985ac" />
+| ![Drivers]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 23" src="https://github.com/user-attachments/assets/ce4f4d99-3e7b-4572-8e44-a932f23c34a1" />
 
 | Circuits Explorer | Ask Search (Source-Grounded) |
 | :---: | :---: |
-| ![Circuits](img/preview-circuits.png) | ![Ask](img/preview-ask.png) |
+| ![Circuits]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 31" src="https://github.com/user-attachments/assets/a9cbc9cf-4567-4096-b211-e74410f85ffc" />
+| ![Ask]![Uploading Screenshot 2026-12-24 at 16.14.39.png…]()
+ |
 | *(Replace with: `16.14.31.png`)* | *(Replace with: `16.14.39.png`)* |
 
 ## Features
