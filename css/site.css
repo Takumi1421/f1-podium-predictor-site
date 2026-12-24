@@ -428,3 +428,10 @@ html.light{--accent:#c90800}
 @media(max-width:900px){.podium-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.podium-p1{grid-column:1/-1;aspect-ratio:2.4}}
 @media(max-width:600px){.podium-grid{grid-template-columns:1fr}.podium-p1{grid-column:auto}.podium-card,.podium-p1{min-height:210px;aspect-ratio:1.7}.circuit-feature{gap:10px}.circuit-controls .input{max-width:none}}
 @media(prefers-reduced-motion:reduce){.podium-card{transition:none}}
+
+/* Graphite footer */
+.race-footer{background:#292b2e;border-top:1px solid #4b4e54;color:#f8f8f7}
+.race-footer .footer-brand-panel{background:repeating-linear-gradient(130deg,#34373b 0 24px,#2e3034 24px 55px);border-color:#50545b}
+.race-footer .footer-group{border-color:#4b4e54}
+.race-footer .footer-stripe span{background:linear-gradient(#ff3b30 0 40%,#292b2e 40% 58%,#ff251b 58%)}
+.race-footer .footer-top{border-color:#717782}
