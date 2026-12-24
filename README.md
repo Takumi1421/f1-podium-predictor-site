@@ -2,7 +2,7 @@
 
 [![Live Site](https://img.shields.io/badge/Live_Site-Open_Dashboard-e10600?style=for-the-badge)](https://takumi1421.github.io)
 
-A modular React (v5) dashboard covering the home overview, race forecasts, calendar, standings, drivers, teams, circuits, and **Ask** search[span_6](start_span)[span_6](end_span).
+A modular React (v5) dashboard covering the home overview, race forecasts, calendar, standings, drivers, teams, circuits, and **Ask** search.
 
 ![APEX F1 Home Dashboard]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 13 59" src="https://github.com/user-attachments/assets/084ede57-528a-487f-914d-0b036600c7a7" />
 
