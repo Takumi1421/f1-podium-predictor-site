@@ -43,25 +43,41 @@
     </a>`;
   }
 
-  function HomeFeature({ race, predictions, report }) {
+  function PodiumCard({ p }) {
+    const d = A.driverByKey(p.driver), team = d ? A.TEAMS[d.team] : null;
+    return html`<a class=${"podium-card podium-p" + p.position} href=${"#/drivers/" + A.slug(A.lastKey(p.driver))}
+      style=${{ "--team": A.dcol(p.driver, null, p.constructor) }} aria-label=${p.driver + ", podium position " + p.position + ", view profile"}>
+      <span class="podium-number" aria-hidden="true">${d ? d.no : ""}</span>
+      <span class="podium-badge">${p.position === 1 ? "Race winner" : "P" + p.position}</span>
+      <${A.Portrait} name=${p.driver} alt="" />
+      <span class="podium-label"><small>${p.driver.split(" ")[0]}</small><strong>${p.driver.split(" ").slice(1).join(" ")}</strong><span>${p.constructor}</span></span>
+      <span class="podium-arrow" aria-hidden="true">↗</span>
+    </a>`;
+  }
+
+  function HomeFeature({ race, predictions, report, last }) {
     const historical = !predictions.length && !!(report && report.predictions && report.predictions.length);
-    const chosen = predictions.length ? predictions : historical ? report.predictions : A.DRIVERS.map(d => ({ driver: d.name }));
+    const chosen = predictions.length ? predictions : historical ? report.predictions : [];
     const raceName = historical ? report.race.race_name : race ? race.race_name : null;
     return html`<section class="container home-feature">
       <div class="home-intro">
         <div class="home-kicker"><span></span> APEX F1 Race Centre</div>
         <h1 class="display">${race ? race.race_name : "F1 Race Centre"}</h1>
-        <p class="home-lead">${race ? "Explore the latest podium forecast and get to know the drivers." : "Explore driver predictions, race results and the teams behind the grid."}</p>
-        <div class="row home-actions"><a class="btn primary" href="#/forecast">Explore forecast <span aria-hidden="true">↗</span></a><a class="btn" href="#/drivers">Meet the drivers</a></div>
+        <p class="home-lead">Explore podium forecasts, race results and the drivers behind the grid.</p>
+        <div class="row home-actions"><a class="btn primary" href="#/forecast">Explore forecast ↗</a><a class="btn" href="#/drivers">Meet the drivers</a></div>
       </div>
-      <div class="home-feature-head"><div><p class="home-kicker">${historical ? "Historical model forecast" : race ? "Next race forecast" : "Driver spotlight"}</p>
-        <h2 class="display">${raceName || "On the grid"}</h2>
-        ${historical ? html`<p class="home-caption">${A.fmtDate(report.race.date)} · Pre-race model estimates</p>` : null}
-      </div><a class="home-text-link" href="#/forecast">Full forecast <span aria-hidden="true">→</span></a></div>
-      <div class="spot-grid">${chosen.slice(0,3).map((p,i) => html`<${Spotlight} key=${p.driver} p=${p} rank=${i+1} forecast=${!!predictions.length || historical} />`)}</div>
-      <p class="home-caption">Select a driver to open their profile. ${historical ? "The season has ended. These estimates are from the last race." : ""}</p>
+      ${last && last.results && last.results.length >= 3 ? html`
+        <div class="home-feature-head"><div><p class="home-kicker">Last race podium</p><h2 class="display">${last.race_name}</h2><p class="home-caption">${A.fmtDate(last.date)} · Race results</p></div>
+        <a class="home-text-link" href="#/calendar">Race calendar →</a></div>
+        <div class="podium-grid">${last.results.slice(0,3).map(p => html`<${PodiumCard} key=${p.position} p=${p} />`)}</div>` : null}
+      ${chosen.length ? html`
+        <div class="home-feature-head"><div><p class="home-kicker">${historical ? "Historical model forecast" : "Next race forecast"}</p><h2 class="display">${raceName || "Podium chances"}</h2>
+          ${historical ? html`<p class="home-caption">${A.fmtDate(report.race.date)} · Pre-race model estimates</p>` : null}</div>
+          <a class="home-text-link" href="#/forecast">Full forecast →</a></div>
+        <div class="spot-grid">${chosen.slice(0,3).map((p,i) => html`<${Spotlight} key=${p.driver} p=${p} rank=${i+1} forecast=${true} />`)}</div>` : null}
     </section>`;
   }
+
 
   function ExploreLinks() {
     const links = [
@@ -88,7 +104,7 @@
     const race = next.data && next.data.race, preds = (pred.data && pred.data.predictions) || [];
     const days = race ? A.daysUntil(race.date) : null;
     return html`<main id="main">
-      <${HomeFeature} race=${race} predictions=${preds} report=${rep.data} />
+      <${HomeFeature} race=${race} predictions=${preds} report=${rep.data} last=${last.data} />
       <${ExploreLinks} />
 
       <section class="container" style=${{ paddingBottom: "90px" }}>
@@ -189,29 +205,30 @@
   }
 
   /* ---------- Calendar ---------- */
-  function RaceCard({ r, tag, winner, next }) {
-    return html`<div class=${"rcard " + (next ? "next" : "")}><span class="tag">${tag}</span><span class="rn num">${r.round}</span>
-      <h3>${A.country(r.country)}</h3><p>${r.race_name}<br />${A.fmtRange(r.date)}${r.sprint ? ", sprint weekend" : ""}</p>${winner ? html`<p class="wn">Won by ${winner}</p>` : null}</div>`;
+  function RaceCard({ r, winner, next, track }) {
+    return html`<article class=${"rcard race-map-card" + (next ? " race-next" : "")}>
+      <div class="race-card-label">Round ${r.round} ${next ? html`<b>Next race</b>` : null}</div>
+      <h3>${A.country(r.country)}</h3><p>${r.race_name}</p><p>${r.circuit_name}</p>
+      <${A.TrackMap} track=${track} name=${r.circuit_name} />
+      <div class="race-card-foot"><strong>${A.fmtRange(r.date)}</strong>${winner ? html`<span>Winner · ${winner}</span>` : null}</div>
+    </article>`;
   }
+
   function Calendar() {
     const ss = A.useApi("/api/seasons"), season = (ss.data && ss.data[0]) || new Date().getFullYear();
     const sc = A.useApi(ss.loading ? null : `/api/schedule/${season}`), rc = A.useApi(ss.loading ? null : `/api/races/${season}`);
-    let body;
-    if (sc.error) body = html`<${A.Empty} title="The calendar needs one download" cmd="python -m src.data">This page lists every round of the season.<//>`;
-    else if (!sc.data) body = html`<${A.Loading} />`;
-    else {
-      const races = sc.data, today = A.today(), win = Object.fromEntries(((rc.data) || []).map((x) => [x.round, x.winner]));
-      const i = races.findIndex((r) => r.date >= today), n = i < 0 ? races.length : i;
-      const cards = [[races[n - 1], "Previous race"], [races[n], "Next race"], [races[n + 1], "Upcoming"], [races[n + 2], "Upcoming"]].filter((x) => x[0]);
-      body = html`<div class="stack" style=${{ "--gap": "36px" }}>
-        <div class="grid cols-4">${cards.map(([r, t]) => html`<${RaceCard} key=${r.round} r=${r} tag=${t} next=${t === "Next race"} winner=${t === "Previous race" ? win[r.round] : null} />`)}</div>
-        <div class="panel"><div class="panel-head"><span>${season} season, ${races.length} rounds</span></div>
-          <div class="tr head cols-cal"><span>Round</span><span>Weekend</span><span>Grand Prix</span><span class="hide-sm">Circuit</span><span class="hide-sm">Winner</span></div>
-          ${races.map((r) => html`<div class="tr cols-cal" key=${r.round} style=${{ opacity: r.date < today ? 0.85 : 1 }}><b class="pos num">${r.round}</b><span class="num">${A.fmtRange(r.date)}</span><span class="name">${r.race_name}</span><span class="hide-sm soft">${r.circuit_name}, ${r.locality}</span><span class="hide-sm">${win[r.round] || (r.sprint && r.date >= today ? "Sprint weekend" : "")}</span></div>`)}
-        </div></div>`;
-    }
-    return html`<main id="main" class="container page"><${A.PageHead} title="Calendar" sub="Every round of the season, with the winners of the races already run." />${body}</main>`;
+    const maps = A.useApi("/api/track-maps");
+    const races = sc.data || [], next = races.find(r => r.date >= A.today());
+    const winners = Object.fromEntries((rc.data || []).map(x => [x.round, x.winner]));
+    return html`<main id="main" class="container page">
+      <${A.PageHead} title="Calendar" sub=${"Race weekends and circuit layouts for " + season + "."} />
+      ${sc.loading || ss.loading || maps.loading ? html`<${A.Loading} />`
+        : sc.error ? html`<p class="soft">The calendar is unavailable.</p>`
+        : html`<div class="grid cols-3">${races.map(r => html`<${RaceCard} key=${r.round} r=${r} winner=${winners[r.round]} next=${next && next.round === r.round} track=${maps.data && maps.data[r.circuit_id]} />`)}</div>`}
+      <p class="note circuit-attribution">Layouts adapted from <a href="https://github.com/julesr0y/f1-circuits-svg" target="_blank" rel="noopener noreferrer">f1-circuits-svg by julesr0y</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+    </main>`;
   }
+
 
   A.Home = Home; A.Forecast = Forecast; A.Calendar = Calendar;
 })();

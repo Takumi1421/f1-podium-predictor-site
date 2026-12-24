@@ -39,11 +39,11 @@
             <h2>${g[0]}</h2>${g[1].map(function (l) { return html`<a key=${l[1]} href=${"#" + l[1]}>${l[0]} <span aria-hidden="true">›</span></a>`; })}
           </nav>`; })}
           <div class="footer-group">
-            <h2>Project &amp; credits</h2>
+            <h2>Project & credits</h2>
             <a href="https://github.com/Takumi1421/f1-podium-predictor-site" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
             <a href="./img/credits.json" target="_blank" rel="noopener noreferrer">Photo credits <span aria-hidden="true">↗</span></a>
             <a href="#/forecast">Model forecast <span aria-hidden="true">›</span></a>
-            <p class="footer-sources">Results and standings from Jolpica. Weather from Open-Meteo. Circuit outlines © OpenStreetMap contributors.</p>
+            <p class="footer-sources">Results and standings from Jolpica. Weather from Open-Meteo. Circuit layouts: julesr0y, CC BY 4.0.</p>
           </div>
         </div>
         <div class="footer-stripe" aria-hidden="true"><span></span><b>APEX F1</b></div>

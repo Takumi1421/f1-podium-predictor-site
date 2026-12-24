@@ -151,24 +151,52 @@
   }
 
   /* ---------- Circuits ---------- */
-  function Circuits() {
-    const cs = A.useApi("/api/circuits"), ss = A.useApi("/api/seasons"), season = (ss.data && ss.data[0]) || new Date().getFullYear();
-    const sc = A.useApi(ss.loading ? null : `/api/schedule/${season}`), [q, setQ] = useState(""), [scope, setScope] = useState("cal");
-    if (cs.error) return html`<main id="main" class="container page"><${A.PageHead} title="Circuits" /><${A.Empty} title="Circuits need one download (about 10 minutes)" cmd="python scripts/fetch_circuits.py">This builds a list of every F1 circuit with a track outline from OpenStreetMap.<//></main>`;
-    if (!cs.data) return html`<main id="main" class="container page"><${A.PageHead} title="Circuits" /><${A.Loading} /></main>`;
-    const cal = new Set((sc.data || []).map((r) => r.circuit_id)), all = cs.data.circuits, sk = cal.size ? scope : "all";
-    const list = all.filter((c) => (sk === "all" || cal.has(c.id)) && (c.name + " " + c.locality + " " + c.country).toLowerCase().includes(q.toLowerCase()));
-    return html`<main id="main" class="container page"><${A.PageHead} title="Circuits" sub="Every circuit in Formula 1 history. Outlines are drawn from OpenStreetMap and are best effort.">
-      ${cal.size ? html`<${A.Seg} label="Which circuits" value=${sk} onChange=${setScope} options=${[["cal", season + " calendar (" + cal.size + ")"], ["all", "All circuits (" + all.length + ")"]]} />` : null}<//>
-      <div style=${{ maxWidth: "420px", marginBottom: "22px" }}><input class="input" value=${q} onChange=${(e) => setQ(e.target.value)} placeholder="Search by circuit, city or country" aria-label="Search circuits" /></div>
-      <div class="grid cols-3">${list.map((c) => html`<article class="ccard" key=${c.id}>
-        ${c.path ? html`<svg viewBox=${c.viewBox} role="img" aria-label=${c.name + " track outline"}><path d=${c.path} /></svg>` : html`<div class="nooutline">No outline available</div>`}
-        <div><h3>${c.name}</h3><p class="soft">${c.locality}, ${c.country}</p>
-          <p class="note">${[cal.has(c.id) ? "On the " + season + " calendar" : "", c.length_m ? "about " + (c.length_m / 1000).toFixed(2) + " km" : "", c.path && !c.closed ? "outline incomplete" : ""].filter(Boolean).join(", ")}</p></div>
-        <a class="note" href=${"https://www.openstreetmap.org/?mlat=" + c.lat + "&mlon=" + c.long + "#map=15/" + c.lat + "/" + c.long} target="_blank" rel="noopener noreferrer">View on the map</a></article>`)}</div>
-      ${list.length === 0 ? html`<p class="soft">No circuit matches that search.</p>` : null}
-      <p class="note" style=${{ marginTop: "18px" }}>Circuit list: Jolpica/Ergast. Outlines: © OpenStreetMap contributors (ODbL).</p></main>`;
+  function TrackMap({ track, name }) {
+    if (!track || !track.d) return html`<span class="track-unavailable">Outline unavailable</span>`;
+    return html`<svg class="track-map" viewBox=${track.viewBox} role="img" aria-label=${name + " circuit outline"}>
+      <path d=${track.d} />
+    </svg>`;
   }
 
+  function Circuits() {
+    const cs = A.useApi("/api/circuits"), maps = A.useApi("/api/track-maps"), ss = A.useApi("/api/seasons");
+    const season = (ss.data && ss.data[0]) || new Date().getFullYear();
+    const sc = A.useApi(ss.loading ? null : `/api/schedule/${season}`);
+    const [q, setQ] = useState(""), [scope, setScope] = useState("cal");
+    if (cs.loading || maps.loading || ss.loading || sc.loading) return html`<main id="main" class="container page"><${A.Loading} /></main>`;
+    if (cs.error) return html`<main id="main" class="container page"><${A.PageHead} title="Circuits" /><p class="soft">Circuit data is unavailable.</p></main>`;
+    const races = sc.data || [], byId = Object.fromEntries(races.map(r => [r.circuit_id, r]));
+    const next = races.find(r => r.date >= A.today()), last = races.filter(r => r.date < A.today()).slice(-1)[0];
+    const feature = next || last, all = cs.data.circuits, sk = races.length ? scope : "all";
+    const list = all.filter(c => (sk === "all" || byId[c.id]) && (c.name + " " + c.locality + " " + c.country).toLowerCase().includes(q.toLowerCase()))
+      .sort((a,b) => Number(b.id === feature?.circuit_id) - Number(a.id === feature?.circuit_id));
+    return html`<main id="main" class="container page">
+      <${A.PageHead} title="Circuits" sub="Explore circuit layouts and the season's race venues." />
+      ${feature ? html`<section class="circuit-feature">
+        <div><p class="circuit-kicker">${next ? "Next race" : "Last race"} · Round ${feature.round}</p>
+          <h2 class="display">${feature.circuit_name}</h2><p>${feature.race_name} · ${A.fmtDate(feature.date)}</p>
+          <p>${feature.locality}, ${feature.country}</p></div>
+        <${TrackMap} track=${maps.data && maps.data[feature.circuit_id]} name=${feature.circuit_name} />
+      </section>` : null}
+      <div class="row circuit-controls">
+        ${races.length ? html`<${A.Seg} label="Which circuits" value=${sk} onChange=${setScope} options=${[["cal", season + " calendar"], ["all", "All circuits"]]} />` : null}
+        <input class="input" value=${q} onChange=${e => setQ(e.target.value)} placeholder="Search circuits" aria-label="Search circuits" />
+      </div>
+      <div class="grid cols-3">${list.map(c => {
+        const r = byId[c.id], isNext = next && next.circuit_id === c.id;
+        return html`<article class=${"ccard circuit-card" + (isNext ? " circuit-next" : "")} key=${c.id}>
+          <div class="circuit-card-head"><span class="circuit-kicker">${isNext ? "Next race" : r ? "Round " + r.round : "Historic circuit"}</span>
+            <h3>${c.name}</h3><p>${c.locality}, ${c.country}</p></div>
+          <${TrackMap} track=${maps.data && maps.data[c.id]} name=${c.name} />
+          <a href=${"https://www.openstreetmap.org/?mlat=" + c.lat + "&mlon=" + c.long + "#map=15/" + c.lat + "/" + c.long} target="_blank" rel="noopener noreferrer">View location ↗</a>
+        </article>`;
+      })}</div>
+      ${!list.length ? html`<p class="soft">No circuits match your search.</p>` : null}
+      <p class="note circuit-attribution">Circuit list: Jolpica/Ergast. Layouts adapted from <a href="https://github.com/julesr0y/f1-circuits-svg" target="_blank" rel="noopener noreferrer">f1-circuits-svg by julesr0y</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Layouts shown use the latest available edition.</p>
+    </main>`;
+  }
+
+
+  A.TrackMap = TrackMap;
   A.Standings = Standings; A.Drivers = Drivers; A.Teams = Teams; A.Circuits = Circuits;
 })();

@@ -367,3 +367,64 @@ html.light{--ink-2:#394150;--ink-3:#505867}
 .race-footer :focus-visible{outline:2px solid #ff655b;outline-offset:3px}
 @media(max-width:900px){.footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-brand-panel{grid-row:span 1}}
 @media(max-width:560px){.footer-main{grid-template-columns:1fr 1fr;gap:20px 12px}.footer-brand-panel,.footer-main>.footer-group:last-child{grid-column:1/-1}.footer-group{padding-left:12px}.footer-bottom{align-items:flex-start;flex-direction:column}.footer-stripe{margin-top:24px}}
+
+/* Graphite and hot red */
+:root{
+  --bg:#222426;--bg-2:#292b2e;--surface:#303236;--surface-2:#383b40;
+  --line:#44484e;--line-2:#555b64;--ink:#f8f8f7;--ink-2:#d3d6dc;--ink-3:#b4bbc5;
+  --accent:#ff251b;
+}
+html.light{--accent:#c90800}
+.home-intro{background:#303236;border:1px solid #494d54;border-left:5px solid #ff251b}
+.home-intro::after{display:none}
+.home-intro .home-kicker{color:#ff8179}
+.home-actions .btn.primary,.footer-cta{background:#d51208;border-color:#ff4439}
+.home-actions .btn:not(.primary){background:#36393e;border-color:#666b74}
+.spot-card,.podium-card{background:color-mix(in srgb,var(--team) 36%,#282b30);border:1px solid color-mix(in srgb,var(--team) 65%,#777);border-top:4px solid var(--team);border-radius:10px;color:#fff}
+.spot-card::after{background:none}
+.spot-info,.podium-label{text-shadow:0 1px 5px #13161c}
+.explore-art,.explore-1 .explore-art,.explore-2 .explore-art{background:#393d44}
+.explore-1 .explore-art{background:#642925}
+.explore-card{background:#303236}
+.podium-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
+.podium-card{position:relative;display:block;isolation:isolate;overflow:hidden;min-height:250px;aspect-ratio:1.4;text-decoration:none;transition:transform .18s}
+.podium-card:hover{transform:translateY(-3px)}
+.podium-p1{border-top-color:#ff251b}
+.podium-number{position:absolute;top:-14px;right:8px;z-index:0;font:900 clamp(6rem,11vw,10rem)/1 var(--display);color:rgba(255,255,255,.65)}
+.podium-card .portrait{position:absolute;right:0;bottom:0;width:auto;height:88%;max-width:67%;object-fit:contain;object-position:bottom right;z-index:1}
+.podium-label,.podium-badge,.podium-arrow{position:absolute;z-index:2;color:#fff}
+.podium-label{left:16px;bottom:16px;max-width:54%;display:flex;flex-direction:column}
+.podium-label small{font-size:1rem;font-weight:600}
+.podium-label strong{font:900 clamp(1.6rem,3vw,2.8rem)/.98 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.podium-label span{margin-top:5px;font-size:.9rem;font-weight:600}
+.podium-badge{left:14px;top:14px;border-radius:20px;padding:5px 10px;background:#24272c;font-size:.75rem;font-weight:700}
+.podium-p1 .podium-badge{background:#c90800}
+.podium-arrow{right:12px;top:12px;background:#24272c;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.circuit-feature{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#c90800;color:#fff;border:1px solid #ff4c42;border-radius:12px;padding:clamp(20px,4vw,38px);margin-bottom:24px}
+.circuit-feature h2{font-size:clamp(2rem,5vw,4rem);margin:8px 0 12px;color:#fff}
+.circuit-kicker,.race-card-label{font-size:.78rem;text-transform:uppercase;font-weight:700;letter-spacing:.08em}
+.circuit-controls{justify-content:space-between;margin-bottom:22px}
+.circuit-controls .input{max-width:320px}
+.circuit-card,.race-map-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.circuit-card{min-height:250px;gap:8px}
+.circuit-card-head p,.race-map-card p{color:var(--ink-2)}
+.circuit-card .circuit-kicker{color:var(--ink-3)}
+.track-map{display:block;width:100%;height:130px;flex-shrink:0;color:var(--ink)}
+.ccard .track-map path,.track-map path{fill:none;stroke:currentColor;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+.circuit-feature .track-map{width:clamp(110px,25vw,260px);height:clamp(110px,25vw,220px);color:#fff}
+.circuit-next,.race-next{background:#c90800;color:#fff;border-color:#ff4439}
+.circuit-next p,.circuit-next .circuit-kicker,.race-next p,.race-next .race-card-foot,.circuit-next a,.race-next a{color:#fff}
+.circuit-next .track-map,.race-next .track-map{color:#fff}
+.track-unavailable{font-size:.82rem;color:var(--ink-3);padding:12px 0}
+.circuit-card a{font-size:.85rem;color:inherit;text-underline-offset:3px}
+.race-map-card{display:flex;flex-direction:column;align-items:flex-start;min-height:260px;padding:20px;gap:5px}
+.race-map-card h3,.race-map-card p{margin:0}
+.race-map-card .track-map{height:100px;margin:4px 0}
+.race-card-label{display:flex;justify-content:space-between;width:100%;gap:8px;color:inherit}
+.race-card-label b{background:#fff;color:#a20a04;border-radius:4px;padding:2px 8px}
+.race-card-foot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:auto;width:100%;color:var(--ink-2);font-size:.85rem}
+.race-card-foot strong{color:inherit}
+.circuit-attribution{margin-top:22px}
+@media(max-width:900px){.podium-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.podium-p1{grid-column:1/-1;aspect-ratio:2.4}}
+@media(max-width:600px){.podium-grid{grid-template-columns:1fr}.podium-p1{grid-column:auto}.podium-card,.podium-p1{min-height:210px;aspect-ratio:1.7}.circuit-feature{gap:10px}.circuit-controls .input{max-width:none}}
+@media(prefers-reduced-motion:reduce){.podium-card{transition:none}}
