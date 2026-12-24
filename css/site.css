@@ -608,3 +608,17 @@ html.light{--accent:#c90800}
 .race-film-tools button{background:none;border:0;color:var(--ink,#fff);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
 .race-film-tools button:focus-visible{outline:2px solid #ff5146;outline-offset:3px}
 @media(max-width:500px){.race-film-tools{gap:8px;flex-wrap:wrap}}
+
+/* Start lights and camera move */
+.race-start-dots span{background:#39110e;box-shadow:none}
+.race-start-dots span.lit{background:#ff261a;box-shadow:0 0 22px #ff201966}
+.race-start-dots.green span.lit{background:#29ed6c;box-shadow:0 0 22px #29ed6c66}
+.pan-started .race-screen-video{animation:film-camera-arrive .9s cubic-bezier(.18,.7,.2,1) both}
+.race-start-overlay.departing{pointer-events:none;animation:lights-camera-depart .9s cubic-bezier(.35,.05,.2,1) both}
+.race-start-overlay.departing .race-start-dots{animation:lights-rise .9s cubic-bezier(.35,.05,.2,1) both}
+@keyframes film-camera-arrive{from{transform:translateY(12%) scale(1.06)}to{transform:translateY(0) scale(1)}}
+@keyframes lights-camera-depart{0%,15%{opacity:1}100%{opacity:0;transform:translateY(-8%)}}
+@keyframes lights-rise{0%,15%{transform:translateY(0)}100%{transform:translateY(-38vh) scale(.85)}}
+@media(prefers-reduced-motion:reduce){
+ .pan-started .race-screen-video,.race-start-overlay.departing,.race-start-overlay.departing .race-start-dots{animation:none}
+}

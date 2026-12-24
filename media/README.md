@@ -17,3 +17,7 @@ The user-supplied 2026 Abu Dhabi highlights are stored in `media/highlights/part
 ## Original HD film
 
 The homepage now streams the supplied 1920×1080, 50 fps H.264/AAC file without re-encoding. Its consecutive parts are in `media/highlights-hd/` and `video-sw-hd.js` serves byte ranges. The previous 720p parts remain for older cached pages.
+
+## Start-light sound
+
+To enable synchronized beeps, add a sound file you have permission to use and set `src` in `api/start-sound.json` to its repository-relative path, for example `media/start-beep.mp3`. Browsers may require a click or tap before playing audio.

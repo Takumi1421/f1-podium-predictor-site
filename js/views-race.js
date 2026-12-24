@@ -61,7 +61,7 @@
     const [phase, setPhase] = useState(0), [run, setRun] = useState(0);
     const [muted, setMuted] = useState(false), [paused, setPaused] = useState(false);
     const [error, setError] = useState(""), [fallback, setFallback] = useState(false);
-    const stage = useRef(null), video = useRef(null), started = useRef(false);
+    const stage = useRef(null), video = useRef(null), started = useRef(false), beep = useRef(null);
     const scrollPaused = useRef(false), userPaused = useRef(false), soundChoice = useRef(null);
 
     const startVideo = v => {
@@ -77,6 +77,15 @@
       const rect = stage.current?.getBoundingClientRect();
       return !!rect && rect.bottom > rect.height * .25 && rect.top < window.innerHeight;
     };
+    useEffect(() => {
+      const abort = new AbortController();
+      fetch("./api/start-sound.json", {signal:abort.signal}).then(r => r.ok ? r.json() : null).then(config => {
+        if (abort.signal.aborted || !config?.src || !/^media\/[A-Za-z0-9._/-]+$/.test(config.src) || config.src.includes("..")) return;
+        const audio = new Audio(new URL(config.src, new URL("./", location.href)).href);
+        audio.preload = "auto"; beep.current = audio;
+      }).catch(() => {});
+      return () => { abort.abort(); if (beep.current) { beep.current.pause(); beep.current = null; } };
+    }, []);
     useEffect(() => {
       const abort = new AbortController(); let source;
       started.current = false; scrollPaused.current = false;
@@ -124,18 +133,30 @@
     useEffect(() => {
       if (!ready || error) return;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const green = setTimeout(() => setPhase(1), reduced ? 100 : 1250);
-      const start = setTimeout(() => setPhase(2), reduced ? 200 : 1750);
-      return () => { clearTimeout(green); clearTimeout(start); };
+      const timers = [];
+      if (reduced) timers.push(setTimeout(() => setPhase(7), 100));
+      else {
+        for (let i=1; i<=5; i++) timers.push(setTimeout(() => setPhase(i), 250*i));
+        timers.push(setTimeout(() => setPhase(6), 1550));
+        timers.push(setTimeout(() => setPhase(7), 2450));
+      }
+      return () => timers.forEach(clearTimeout);
     }, [ready, error]);
     useEffect(() => {
+      if (phase < 1 || phase > 5 || !beep.current || soundChoice.current === false) return;
+      const audio = beep.current;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }, [phase]);
+    const panStarted = phase >= 6;
+    useEffect(() => {
       const v = video.current;
-      if (phase !== 2 || !v) return;
+      if (!panStarted || !v) return;
       started.current = true;
       v.muted = soundChoice.current === false; setMuted(v.muted);
       if (inRange() && !document.hidden) startVideo(v);
       else scrollPaused.current = true;
-    }, [phase]);
+    }, [panStarted]);
     const toggleSound = () => {
       const v = video.current; if (!v) return;
       v.muted = !v.muted; soundChoice.current = !v.muted; setMuted(v.muted);
@@ -149,20 +170,20 @@
       } else { userPaused.current = true; scrollPaused.current = false; v.pause(); }
     };
     return html`<section class="race-film" aria-label="Abu Dhabi race highlights">
-      <div class="race-video-stage" ref=${stage}>
+      <div class=${"race-video-stage " + (panStarted ? "pan-started" : "")} ref=${stage}>
         ${src ? html`<video ref=${video} class="race-screen-video" src=${src} preload="auto" playsInline loop
           disablePictureInPicture disableRemotePlayback tabIndex="-1"
           onCanPlay=${() => setReady(true)} onVolumeChange=${e => setMuted(e.currentTarget.muted)}
           onPlay=${() => setPaused(false)} onPause=${() => setPaused(true)}
           onError=${() => { if (!fallback) setFallback(true); else setError("The race video could not load."); }} />` : null}
-        ${phase < 2 || error ? html`<div class="race-start-overlay">
-          <div class=${"race-start-dots " + (phase === 1 ? "green" : "")} role="img" aria-label=${phase === 1 ? "Green start lights" : "Five red start lights"}>
-            ${[0,1,2,3,4].map(i => html`<span key=${i}></span>`)}
+        ${phase < 7 || error ? html`<div class=${"race-start-overlay " + (phase === 6 && !error ? "departing" : "")}>
+          <div class=${"race-start-dots " + (phase === 6 ? "green" : "")} role="img" aria-label=${phase === 6 ? "Green start lights" : phase + " of five red start lights"}>
+            ${[0,1,2,3,4].map(i => html`<span key=${i} class=${phase === 6 || phase > i ? "lit" : ""}></span>`)}
           </div>
           ${error ? html`<div class="video-load-error" role="alert"><p>${error}</p><button onClick=${() => { setFallback(false); setRun(n => n+1); }}>Retry</button></div>` : null}
         </div>` : null}
       </div>
-      ${phase === 2 ? html`<div class="race-film-tools" aria-label="Race film preferences">
+      ${phase === 7 ? html`<div class="race-film-tools" aria-label="Race film preferences">
         <span>Race film · Abu Dhabi</span>
         <button onClick=${toggleSound}>${muted ? "Enable sound" : "Mute sound"}</button>
         <button onClick=${togglePause}>${paused ? "Resume motion" : "Pause motion"}</button>
