@@ -32,7 +32,9 @@
   function RaceHighlights() {
     const { useEffect, useRef } = A.R;
     const [clip, setClip] = useState({ video_id:"gYVEQWkpIMA", title:"Race Highlights | 2026 Abu Dhabi Grand Prix", race_name:"Abu Dhabi Grand Prix", race_date:"2026-12-06" });
-    const stage = useRef(null), frame = useRef(null), visible = useRef(true);
+    const [inView, setInView] = useState(false), [phase, setPhase] = useState(0);
+    const [started, setStarted] = useState(false), [run, setRun] = useState(0);
+    const stage = useRef(null), frame = useRef(null), visible = useRef(false);
     useEffect(() => {
       let live = true;
       const accept = j => {
@@ -45,30 +47,58 @@
         .then(r => r.ok ? r.json() : null).then(accept).catch(() => {});
       return () => { live = false; };
     }, []);
-    const command = (func) => {
-      frame.current?.contentWindow?.postMessage(JSON.stringify({event:"command",func,args:[]}), "https://www.youtube-nocookie.com");
+    const pause = () => {
+      frame.current?.contentWindow?.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}), "https://www.youtube-nocookie.com");
     };
     useEffect(() => {
-      if (!stage.current || !("IntersectionObserver" in window)) return;
+      if (!("IntersectionObserver" in window)) {
+        visible.current = true; setInView(true); return;
+      }
       const observer = new IntersectionObserver(entries => {
-        visible.current = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.12;
-        if (!visible.current) command("pauseVideo");
+        const on = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.12;
+        visible.current = on; setInView(on);
+        if (!on) pause();
       }, { threshold: 0.12 });
       observer.observe(stage.current);
       return () => observer.disconnect();
     }, []);
+    useEffect(() => {
+      if (started || !inView) return;
+      const timers = [];
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setPhase(0);
+      if (reduced) {
+        timers.push(setTimeout(() => { setPhase(6); }, 100));
+        timers.push(setTimeout(() => setStarted(true), 400));
+      } else {
+        for (let i=1; i<=5; i++) timers.push(setTimeout(() => setPhase(i), 450*i));
+        timers.push(setTimeout(() => setPhase(6), 2850));
+        timers.push(setTimeout(() => setStarted(true), 3500));
+      }
+      return () => timers.forEach(clearTimeout);
+    }, [inView, started, run]);
+    const replay = () => { setStarted(false); setPhase(0); setRun(n => n+1); };
     return html`<section class="highlights-feature" aria-label="Latest Formula 1 race highlights">
       <div class="highlights-stage" ref=${stage}>
-        ${clip ? html`<iframe ref=${frame} class="highlights-player" title=${clip.title}
+        ${started ? html`<iframe ref=${frame} class="highlights-player" title=${clip.title}
           src=${"https://www.youtube-nocookie.com/embed/" + clip.video_id + "?autoplay=1&mute=1&enablejsapi=1&playsinline=1&origin=" + encodeURIComponent(location.origin)}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen=${true} referrerPolicy="strict-origin-when-cross-origin"
-          onLoad=${() => { if (!visible.current) command("pauseVideo"); }} />`
-          : html`<p class="highlights-placeholder">Loading race highlights…</p>`}
+          onLoad=${() => { if (!visible.current) pause(); }} />`
+        : html`<div class="start-sequence">
+          <div class="sequence-lights" role="img" aria-label=${phase === 6 ? "Green lights, race start" : phase + " of 5 red lights"}>
+            ${[1,2,3,4,5].map(i => html`<span key=${i} class=${"sequence-light " + (phase === 6 ? "green" : phase >= i ? "red" : "")}></span>`)}
+          </div>
+          <p class="sequence-status" aria-live="polite">${phase === 6 ? "Lights green · Start" : "Race start"}</p>
+          <button class="stage-control" onClick=${() => { setPhase(6); setStarted(true); }}>Skip lights</button>
+        </div>`}
       </div>
       <div class="highlights-caption">
-        <div><p class="home-kicker">Official Formula 1 highlights</p><h1 class="display">${clip ? clip.race_name : "Race highlights"}</h1></div>
-        <button class="stage-control" onClick=${() => stage.current?.requestFullscreen?.().catch(() => {})}>Fullscreen</button>
+        <div><p class="home-kicker">Official Formula 1 highlights</p><h1 class="display">${clip.race_name}</h1></div>
+        <div class="sequence-actions">
+          <button class="stage-control" onClick=${replay}>Replay start</button>
+          <button class="stage-control" onClick=${() => stage.current?.requestFullscreen?.().catch(() => {})}>Fullscreen</button>
+        </div>
       </div>
     </section>`;
   }

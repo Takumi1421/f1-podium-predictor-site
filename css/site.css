@@ -510,3 +510,13 @@ html.light{--accent:#c90800}
 .highlights-caption{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(16px,4vw,64px);background:var(--surface,#25272a);color:var(--ink,#fff);border-bottom:2px solid #f12519}
 .highlights-caption h1{font-size:clamp(2rem,4vw,4rem);margin:4px 0 0;line-height:1}
 .highlights-stage:fullscreen{width:100vw;height:100vh}
+
+/* Race start lights */
+.start-sequence{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#202226;color:#fff}
+.sequence-lights{display:flex;gap:clamp(8px,2vw,24px);padding:clamp(12px,2.5vw,30px);background:#111317;border:2px solid #50545b;border-radius:18px}
+.sequence-light{width:clamp(30px,7vw,94px);aspect-ratio:1;border-radius:50%;background:#34383e;border:2px solid #555a62;transition:background .16s,box-shadow .16s}
+.sequence-light.red{background:#ff271c;border-color:#ff857c;box-shadow:0 0 28px #ff271c99}
+.sequence-light.green{background:#2bf58b;border-color:#a1ffcb;box-shadow:0 0 34px #2bf58b99}
+.sequence-status{font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.sequence-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.sequence-light{transition:none}}
