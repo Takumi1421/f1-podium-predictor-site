@@ -677,5 +677,164 @@
     "license": "Licence not specified",
     "verified": "user supplied",
     "v": 3
+  },
+  "drivers/alonso.webp": {
+    "title": "Fernando Alonso — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/albon.webp": {
+    "title": "File:Alex albon (51383514844) (cropped).jpg",
+    "author": "Zach Catanzareti Photo",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Alex_albon_(51383514844)_(cropped).jpg",
+    "verified": "legacy title match",
+    "v": 4
+  },
+  "drivers/bearman.webp": {
+    "title": "Oliver Bearman — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/antonelli.webp": {
+    "title": "File:Kimi Antonelli at the Melbourne Walk during the 2026 Australian Grand Prix (028A7923) cropped.jpg",
+    "author": "Yu Chu Chin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kimi_Antonelli_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A7923)_cropped.jpg",
+    "verified": "legacy title match",
+    "v": 4
+  },
+  "drivers/gasly.webp": {
+    "title": "Pierre Gasly — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/bottas.webp": {
+    "title": "Valtteri Bottas — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/colapinto.webp": {
+    "title": "File:Franco Colapinto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8698) cropped.jpg",
+    "author": "Yu Chu Chin",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Franco_Colapinto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8698)_cropped.jpg",
+    "verified": "legacy title match",
+    "v": 4
+  },
+  "drivers/bortoleto.webp": {
+    "title": "Gabriel Bortoleto — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/hulkenberg.webp": {
+    "title": "Nico Hülkenberg — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/lawson.webp": {
+    "title": "Liam Lawson — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/hamilton.webp": {
+    "title": "Lewis Hamilton — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/hadjar.webp": {
+    "title": "Isack Hadjar — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/ocon.webp": {
+    "title": "File:Esteban Ocon 2017 Malaysia 1.jpg",
+    "author": "Morio",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Esteban_Ocon_2017_Malaysia_1.jpg",
+    "verified": "legacy title match",
+    "v": 4
+  },
+  "drivers/norris.webp": {
+    "title": "Lando Norris — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/leclerc.webp": {
+    "title": "Charles Leclerc — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/lindblad.webp": {
+    "title": "Arvid Lindblad — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/perez.webp": {
+    "title": "Sergio Pérez — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/piastri.webp": {
+    "title": "Oscar Piastri — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/sainz.webp": {
+    "title": "Carlos Sainz — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/russell.webp": {
+    "title": "File:George Russell, Silverstone 2021 (51349521638) (cropped).jpg",
+    "author": "Jen Ross",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:George_Russell,_Silverstone_2021_(51349521638)_(cropped).jpg",
+    "verified": "legacy title match",
+    "v": 4
+  },
+  "drivers/verstappen.webp": {
+    "title": "Max Verstappen — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
+  },
+  "drivers/stroll.webp": {
+    "title": "Lance Stroll — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 4
   }
 }

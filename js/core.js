@@ -47,17 +47,17 @@
 
   /* ---------- photos: a picture is only shown if it is approved in /img/credits.json ---------- */
   var manifestP = null;
-  function loadManifest() { return manifestP || (manifestP = fetch("./img/credits.json?v=photo-3").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })); }
+  function loadManifest() { return manifestP || (manifestP = fetch("./img/credits.json?v=cards-4").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })); }
   A.resetManifest = function () { manifestP = null; };
   A.usePhotos = function () {
     var st = useState(null), m = st[0], set = st[1];
     useEffect(function () { var off = false; loadManifest().then(function (x) { if (!off) set(x); }); return function () { off = true; }; }, []);
     return useCallback(function (kind, slug) {
       if (!m) return null;
-      var exts = ["png", "jpg"];
+      var exts = ["webp", "png", "jpg"];
       for (var i = 0; i < exts.length; i++) {
         var k = kind + "/" + slug + "." + exts[i], e = m[k];
-        if (e && e.verified && e.verified !== "pending") return { src: "./img/" + k + "?v=" + (e.v || 1), cutout: exts[i] === "png", credit: e };
+        if (e && e.verified && e.verified !== "pending") return { src: "./img/" + k + "?v=" + (e.v || 1), cutout: exts[i] !== "jpg", credit: e };
       }
       return null;
     }, [m]);
