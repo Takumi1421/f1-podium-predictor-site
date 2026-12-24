@@ -4,7 +4,6 @@
   const A = window.APEX, html = A.html, { useState, useMemo } = A.R;
   const surname = (n) => n.split(" ").slice(-1)[0];
   const pct = (x) => Math.round(x * 100);
-  const NEEDS_DATA = "python -m src.data\npython -m src.train\npython -m src.predict";
 
   function titleLines(name) {
     const base = name.replace(/ Grand Prix$/, ""), w = base.split(" ");
@@ -13,7 +12,7 @@
   }
 
   /* ---------- the starting-grid graphic: the model's most likely finishers laid out like grid slots ---------- */
-  function GridBoard({ preds, qualifying }) {
+  function GridBoard({ preds, qualifying, historical }) {
     return html`<div class="board" role="list" aria-label="Forecast: most likely podium finishers">
       ${preds.slice(0, 8).map((p, i) => html`<div class="slot" role="listitem" key=${p.driver_id} style=${{ "--i": i, "--team": A.dcol(p.driver, p.constructor_id, p.constructor) }}>
         <div class="pn">Forecast P${i + 1}</div>
@@ -21,7 +20,7 @@
         <div class="tm"><i></i>${p.constructor}</div>
         <div class="pc"><b class="num">${pct(p.probability)}%</b><div class="bar"><i style=${{ width: pct(p.probability) + "%" }}></i></div></div>
       </div>`)}
-      <p class="board-cap">Chance of a podium finish. ${qualifying ? "Based on the real qualifying grid." : "The grid is estimated until qualifying is done."}</p>
+      <p class="board-cap">Chance of a podium finish. ${historical ? "Historical model estimates using the race grid." : qualifying ? "Based on the real qualifying grid." : "The grid is estimated until qualifying is done."}</p>
     </div>`;
   }
 
@@ -52,10 +51,15 @@
             <div class="row"><div class="countdown num">${days > 0 ? days : days === 0 ? "Today" : "Done"}${days > 0 ? html`<small>${days === 1 ? "day to go" : "days to go"}</small>` : null}</div></div>
             <div class="row" style=${{ marginTop: "26px" }}><a class="btn primary" href="#/forecast">Open the full forecast</a><a class="btn" href="#/calendar">See the calendar</a></div>`
           : next.loading ? html`<${A.Loading}>Loading the next race…<//>`
-          : html`<h1 class="display h-page">No race scheduled</h1><p class="lead" style=${{ marginTop: "12px" }}>${next.error ? "The schedule service could not be reached. Check your internet connection and refresh." : "The season is over. The new calendar appears when it is published."}</p>`}
+          : html`<h1 class="display h-page">Between races</h1><p class="lead" style=${{ marginTop: "12px" }}>${next.error ? "The schedule service could not be reached. Check your internet connection and refresh." : "The season is over. The new calendar appears when it is published."}</p>`}
         </div>
-        <div>${preds.length ? html`<${GridBoard} preds=${preds} qualifying=${pred.data.qualifying_available} />`
-          : pred.loading ? html`<${A.Loading} />` : html`<${A.Empty} title="No forecast yet" cmd=${NEEDS_DATA}>The forecast needs race data and a trained model.<//>`}</div>
+        <div class="stack">${preds.length ? html`<${GridBoard} preds=${preds} qualifying=${pred.data.qualifying_available} />`
+          : pred.loading || rep.loading ? html`<${A.Loading} />`
+          : rep.data && rep.data.predictions && rep.data.predictions.length ? html`
+            <div><p class="soft">Last race model forecast</p><h2 class="display h-sec">${rep.data.race.race_name}</h2><p class="note">${A.fmtDate(rep.data.race.date)} · Historical prediction</p></div>
+            <${GridBoard} preds=${rep.data.predictions} historical=${true} />
+            <a class="btn" href="#/forecast">Explore forecast and results</a>`
+          : html`<${A.Empty} title="Forecast unavailable">A forecast will appear when race and model data are available.<//>`}</div>
       </section>
 
       <section class="container" style=${{ paddingBottom: "90px" }}>
@@ -77,7 +81,7 @@
             <h2 class="display h-sec">Model track record</h2>
             ${rep.data && rep.data.metrics ? html`<div class="row" style=${{ gap: "10px", marginBottom: "12px" }}><${A.Stat} label="Podium places called" value=${rep.data.metrics.podium_hits + "/3"} /><${A.Stat} label="Winner" value=${rep.data.metrics.winner_correct ? "Right" : "Missed"} /></div>
               <p class="soft">For the ${rep.data.race.race_name}, retrained only on earlier races.</p><p style=${{ marginTop: "12px" }}><a href="#/forecast">See the report card</a></p>`
-              : rep.loading ? html`<${A.Loading} />` : html`<p class="soft">Run <code>python -m src.backtest</code> to score the model on the last race.</p>`}
+              : rep.loading ? html`<${A.Loading} />` : html`<p class="soft">The last race report card is currently unavailable.</p>`}
           </div>
         </div>
       </section></main>`;
@@ -90,7 +94,7 @@
     const preds = override || (pred.data && pred.data.predictions) || [];
     const initial = useMemo(() => Object.fromEntries(((pred.data && pred.data.predictions) || []).map((p) => [p.driver_id, p.grid])), [pred.data]);
     if (pred.loading) return html`<${A.Loading} />`;
-    if (pred.error || !preds.length) return html`<${A.Empty} title="No forecast yet" cmd=${NEEDS_DATA}>The forecast needs race data and a trained model.<//>`;
+    if (pred.error || !preds.length) return html`<div class="stack"><p class="soft">No upcoming race forecast is available. Explore the last race model report below.</p><${LastForecast} /></div>`;
     const value = (p) => (grid[p.driver_id] !== undefined ? grid[p.driver_id] : initial[p.driver_id]);
     const recalc = async () => {
       setBusy(true); setErr(null);
@@ -127,7 +131,7 @@
   function LastForecast() {
     const rep = A.useApi("/api/predictions/last");
     if (rep.loading) return html`<${A.Loading} />`;
-    if (rep.error || !rep.data) return html`<${A.Empty} title="No report card yet" cmd=${"python -m src.backtest"}>The report card re-predicts the last race using only earlier races, then compares it with what happened.<//>`;
+    if (rep.error || !rep.data) return html`<${A.Empty} title="Report card unavailable">The report card re-predicts the last race using only earlier races, then compares it with what happened.<//>`;
     const d = rep.data, A1 = d.actual, P = d.predictions, rk = (n) => P.findIndex((p) => A.lastKey(p.driver) === A.lastKey(n)) + 1;
     const top3 = A1.slice(0, 3).map((a) => A.lastKey(a.driver)), hits = P.slice(0, 3).filter((p) => top3.includes(A.lastKey(p.driver))).length, win = A.lastKey(P[0].driver) === A.lastKey(A1[0].driver);
     return html`<div class="stack">
