@@ -4,5 +4,10 @@
   "race_name": "Abu Dhabi Grand Prix",
   "season": 2026,
   "published_at": null,
-  "race_date": "2026-12-06"
+  "race_date": "2026-12-06",
+  "playback": {
+    "video_id": "elY3Uy4AwdY",
+    "source": "Sky Sports F1",
+    "title": "Abu Dhabi Grand Prix Extended Highlights"
+  }
 }

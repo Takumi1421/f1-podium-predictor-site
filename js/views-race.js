@@ -29,17 +29,35 @@
     return html`<div><small>Forecast for race day</small><b class="num">${Math.round(w.temperature_min_c)}–${Math.round(w.temperature_max_c)} °C, ${w.precipitation_probability_max}% rain, wind ${Math.round(w.wind_speed_max_kmh)} km/h</b></div>`;
   }
 
+  function loadYouTubeAPI() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (!window.apexYouTubeAPI) window.apexYouTubeAPI = new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (previous) previous(); resolve(window.YT); };
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.onerror = () => { window.apexYouTubeAPI = null; reject(new Error("YouTube API unavailable")); script.remove(); };
+      document.head.appendChild(script);
+    });
+    return window.apexYouTubeAPI;
+  }
+
   function RaceHighlights() {
     const { useEffect, useRef } = A.R;
-    const [clip, setClip] = useState({ video_id:"gYVEQWkpIMA", title:"Race Highlights | 2026 Abu Dhabi Grand Prix", race_name:"Abu Dhabi Grand Prix", race_date:"2026-12-06" });
+    const [clip, setClip] = useState({video_id:"gYVEQWkpIMA", title:"Race Highlights | 2026 Abu Dhabi Grand Prix", race_name:"Abu Dhabi Grand Prix", race_date:"2026-12-06",
+      playback:{video_id:"elY3Uy4AwdY",source:"Sky Sports F1",title:"Abu Dhabi Grand Prix Extended Highlights"}});
     const [inView, setInView] = useState(false), [phase, setPhase] = useState(0);
     const [started, setStarted] = useState(false), [run, setRun] = useState(0);
-    const stage = useRef(null), frame = useRef(null), visible = useRef(false);
+    const [error, setError] = useState(""), [ready, setReady] = useState(false);
+    const [sound, setSound] = useState(false), [blocked, setBlocked] = useState(false);
+    const stage = useRef(null), host = useRef(null), player = useRef(null), visible = useRef(false);
+    const videoId = clip.playback?.video_id || clip.video_id;
+    const source = clip.playback?.source || "Formula 1";
     useEffect(() => {
       let live = true;
       const accept = j => {
         if (live && j && /^[A-Za-z0-9_-]{11}$/.test(j.video_id || "")) {
-          setClip(old => !old || (j.published_at || j.race_date || "") >= (old.published_at || old.race_date || "") ? j : old);
+          setClip(old => (j.published_at || j.race_date || "") >= (old.published_at || old.race_date || "") ? j : old);
         }
       };
       fetch("./api/highlights.json").then(r => r.ok ? r.json() : null).then(accept).catch(() => {});
@@ -47,18 +65,13 @@
         .then(r => r.ok ? r.json() : null).then(accept).catch(() => {});
       return () => { live = false; };
     }, []);
-    const pause = () => {
-      frame.current?.contentWindow?.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}), "https://www.youtube-nocookie.com");
-    };
     useEffect(() => {
-      if (!("IntersectionObserver" in window)) {
-        visible.current = true; setInView(true); return;
-      }
+      if (!("IntersectionObserver" in window)) { visible.current = true; setInView(true); return; }
       const observer = new IntersectionObserver(entries => {
         const on = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.12;
         visible.current = on; setInView(on);
-        if (!on) pause();
-      }, { threshold: 0.12 });
+        if (!on) player.current?.pauseVideo?.();
+      }, {threshold:0.12});
       observer.observe(stage.current);
       return () => observer.disconnect();
     }, []);
@@ -68,23 +81,61 @@
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       setPhase(0);
       if (reduced) {
-        timers.push(setTimeout(() => { setPhase(6); }, 100));
+        timers.push(setTimeout(() => setPhase(6), 100));
         timers.push(setTimeout(() => setStarted(true), 400));
       } else {
-        for (let i=1; i<=5; i++) timers.push(setTimeout(() => setPhase(i), 450*i));
+        for (let i=1;i<=5;i++) timers.push(setTimeout(() => setPhase(i), 450*i));
         timers.push(setTimeout(() => setPhase(6), 2850));
         timers.push(setTimeout(() => setStarted(true), 3500));
       }
       return () => timers.forEach(clearTimeout);
     }, [inView, started, run]);
+    useEffect(() => {
+      if (!started || !host.current) return;
+      let live = true, instance;
+      setError(""); setReady(false); setSound(false); setBlocked(false);
+      loadYouTubeAPI().then(YT => {
+        if (!live || !host.current) return;
+        const target = document.createElement("div");
+        host.current.replaceChildren(target);
+        instance = new YT.Player(target, {
+          host:"https://www.youtube-nocookie.com", videoId,
+          playerVars:{autoplay:0,playsinline:1,origin:location.origin,rel:0},
+          events:{
+            onReady:e => {
+              if (!live) return;
+              player.current = e.target; setReady(true);
+              if (visible.current) { e.target.mute(); e.target.playVideo(); }
+            },
+            onStateChange:e => { if (live && e.data === 1) setBlocked(false); },
+            onAutoplayBlocked:() => { if (live) setBlocked(true); },
+            onError:e => {
+              if (live) setError([101,150].includes(e.data)
+                ? "The rights holder does not allow this video to play on this website."
+                : "YouTube could not play this video here (error " + e.data + ").");
+            }
+          }
+        });
+      }).catch(() => { if (live) setError("The YouTube player could not load. Check your connection or content blocker."); });
+      return () => {
+        live = false;
+        if (instance) { try { instance.destroy(); } catch (_) {} }
+        player.current = null;
+      };
+    }, [started, videoId, run]);
     const replay = () => { setStarted(false); setPhase(0); setRun(n => n+1); };
-    return html`<section class="highlights-feature" aria-label="Latest Formula 1 race highlights">
+    const withSound = () => {
+      if (!player.current) return;
+      player.current.unMute(); player.current.setVolume(100); player.current.playVideo();
+      setSound(true); setBlocked(false);
+    };
+    return html`<section class="highlights-feature" aria-label="Latest race highlights">
       <div class="highlights-stage" ref=${stage}>
-        ${started ? html`<iframe ref=${frame} class="highlights-player" title=${clip.title}
-          src=${"https://www.youtube-nocookie.com/embed/" + clip.video_id + "?autoplay=1&mute=1&enablejsapi=1&playsinline=1&origin=" + encodeURIComponent(location.origin)}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen=${true} referrerPolicy="strict-origin-when-cross-origin"
-          onLoad=${() => { if (!visible.current) pause(); }} />`
+        ${started ? html`<div class="highlights-player-host" ref=${host}></div>
+          ${error ? html`<div class="highlights-message" role="alert"><h2>Video unavailable</h2><p>${error}</p>
+            <button class="stage-control" onClick=${() => setRun(n => n+1)}>Retry player</button></div>`
+            : blocked ? html`<button class="highlights-sound-prompt" onClick=${withSound}>Play with sound</button>`
+            : ready && !sound ? html`<button class="highlights-enable-sound" onClick=${withSound}>Enable sound</button>` : null}`
         : html`<div class="start-sequence">
           <div class="sequence-lights" role="img" aria-label=${phase === 6 ? "Green lights, race start" : phase + " of 5 red lights"}>
             ${[1,2,3,4,5].map(i => html`<span key=${i} class=${"sequence-light " + (phase === 6 ? "green" : phase >= i ? "red" : "")}></span>`)}
@@ -94,8 +145,9 @@
         </div>`}
       </div>
       <div class="highlights-caption">
-        <div><p class="home-kicker">Official Formula 1 highlights</p><h1 class="display">${clip.race_name}</h1></div>
+        <div><p class="home-kicker">${source} highlights</p><h1 class="display">${clip.race_name}</h1></div>
         <div class="sequence-actions">
+          ${started && ready && !error ? html`<button class="stage-control" onClick=${withSound} disabled=${sound}>${sound ? "Sound enabled" : "Enable sound"}</button>` : null}
           <button class="stage-control" onClick=${replay}>Replay start</button>
           <button class="stage-control" onClick=${() => stage.current?.requestFullscreen?.().catch(() => {})}>Fullscreen</button>
         </div>
