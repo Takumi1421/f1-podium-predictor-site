@@ -506,3 +506,7 @@ html.light{--accent:#c90800}
 }
 
 .highlights-stage:has(.highlights-player) .highlights-links{top:12px;bottom:auto;right:12px}
+
+.highlights-caption{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(16px,4vw,64px);background:var(--surface,#25272a);color:var(--ink,#fff);border-bottom:2px solid #f12519}
+.highlights-caption h1{font-size:clamp(2rem,4vw,4rem);margin:4px 0 0;line-height:1}
+.highlights-stage:fullscreen{width:100vw;height:100vh}
