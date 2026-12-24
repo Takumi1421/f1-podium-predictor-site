@@ -4,7 +4,7 @@
   const A = window.APEX, html = A.html, { useState, useEffect } = A.R;
   const VIEWS = { "/": "Home", "/forecast": "Forecast", "/calendar": "Calendar", "/standings": "Standings", "/drivers": "Drivers", "/teams": "Teams", "/circuits": "Circuits", "/ask": "Ask" };
   const LEGACY = { live: "/", schedule: "/calendar", predictor: "/forecast", garage: "/teams" };
-  const read = () => { let h = (location.hash || "").replace(/^#/, ""); if (LEGACY[h]) h = LEGACY[h]; if (h && h[0] !== "/") h = "/" + h; return VIEWS[h] ? h : "/"; };
+  const read = () => { let h = (location.hash || "").replace(/^#/, ""); if (LEGACY[h]) h = LEGACY[h]; if (h && h[0] !== "/") h = "/" + h; if (h.startsWith("/drivers/")) return "/drivers"; return VIEWS[h] ? h : "/"; };
 
   function App() {
     const [route, setRoute] = useState(read), note = A.useAutoRefresh();

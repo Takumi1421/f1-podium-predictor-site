@@ -29,6 +29,56 @@
     return html`<div><small>Forecast for race day</small><b class="num">${Math.round(w.temperature_min_c)}–${Math.round(w.temperature_max_c)} °C, ${w.precipitation_probability_max}% rain, wind ${Math.round(w.wind_speed_max_kmh)} km/h</b></div>`;
   }
 
+  function Spotlight({ p, rank, forecast }) {
+    const d = A.driverByKey(p.driver), team = d ? A.TEAMS[d.team] : null;
+    const key = A.slug(A.lastKey(p.driver));
+    return html`<a class="spot-card" href=${"#/drivers/" + key} style=${{ "--team": team ? team.c : A.dcol(p.driver, p.constructor_id, p.constructor) }} aria-label=${p.driver + ", view driver profile"}>
+      <span class="spot-number" aria-hidden="true">${d ? d.no : ""}</span>
+      <span class="spot-tag">${forecast ? "Model rank " + rank : "Driver spotlight"}</span>
+      <${A.Portrait} name=${p.driver} alt="" />
+      <span class="spot-info"><span class="spot-first">${p.driver.split(" ")[0]}</span><strong>${p.driver.split(" ").slice(1).join(" ")}</strong>
+        <span class="spot-team">${team ? team.short : p.constructor}</span>
+        ${forecast ? html`<span class="spot-odds"><b>${pct(p.probability)}%</b> podium chance</span>` : null}
+      </span><span class="spot-arrow" aria-hidden="true">↗</span>
+    </a>`;
+  }
+
+  function HomeFeature({ race, predictions, report }) {
+    const historical = !predictions.length && !!(report && report.predictions && report.predictions.length);
+    const chosen = predictions.length ? predictions : historical ? report.predictions : A.DRIVERS.map(d => ({ driver: d.name }));
+    const raceName = historical ? report.race.race_name : race ? race.race_name : null;
+    return html`<section class="container home-feature">
+      <div class="home-intro">
+        <div class="home-kicker"><span></span> APEX F1 Race Centre</div>
+        <h1 class="display">${race ? race.race_name : "F1 Race Centre"}</h1>
+        <p class="home-lead">${race ? "Explore the latest podium forecast and get to know the drivers." : "Explore driver predictions, race results and the teams behind the grid."}</p>
+        <div class="row home-actions"><a class="btn primary" href="#/forecast">Explore forecast <span aria-hidden="true">↗</span></a><a class="btn" href="#/drivers">Meet the drivers</a></div>
+      </div>
+      <div class="home-feature-head"><div><p class="home-kicker">${historical ? "Historical model forecast" : race ? "Next race forecast" : "Driver spotlight"}</p>
+        <h2 class="display">${raceName || "On the grid"}</h2>
+        ${historical ? html`<p class="home-caption">${A.fmtDate(report.race.date)} · Pre-race model estimates</p>` : null}
+      </div><a class="home-text-link" href="#/forecast">Full forecast <span aria-hidden="true">→</span></a></div>
+      <div class="spot-grid">${chosen.slice(0,3).map((p,i) => html`<${Spotlight} key=${p.driver} p=${p} rank=${i+1} forecast=${!!predictions.length || historical} />`)}</div>
+      <p class="home-caption">Select a driver to open their profile. ${historical ? "The season has ended. These estimates are from the last race." : ""}</p>
+    </section>`;
+  }
+
+  function ExploreLinks() {
+    const links = [
+      { title: "Drivers", detail: "Profiles, numbers and results", route: "drivers", people: ["Norris", "Verstappen"] },
+      { title: "Teams", detail: "Cars, engines and team details", route: "teams", people: ["Hamilton", "Leclerc"] },
+      { title: "Calendar", detail: "Race weekends and results", route: "calendar", people: [] }
+    ];
+    return html`<section class="container home-explore">
+      <div class="home-feature-head"><div><p class="home-kicker">Explore the site</p><h2 class="display">Around the grid</h2></div></div>
+      <div class="explore-grid">${links.map((l,i) => html`<a key=${l.route} class="explore-card explore-${i}" href=${"#/" + l.route}>
+        <span class="explore-art" aria-hidden="true">${l.people.length ? l.people.map(n => html`<${A.Portrait} key=${n} name=${n} alt="" />`) : html`<span class="calendar-art">GP<br/>CAL</span>`}</span>
+        <span class="explore-label"><strong>${l.title}</strong><small>${l.detail}</small></span><span class="explore-arrow" aria-hidden="true">→</span>
+      </a>`)}</div>
+    </section>`;
+  }
+
+
   function Home() {
     const next = A.useApi("/api/race/next"), pred = A.useApi("/api/predictions/next"), status = A.useApi("/api/status"), seasons = A.useApi("/api/seasons");
     const season = seasons.data && seasons.data[0], lr = status.data && status.data.last_race;
@@ -38,29 +88,8 @@
     const race = next.data && next.data.race, preds = (pred.data && pred.data.predictions) || [];
     const days = race ? A.daysUntil(race.date) : null;
     return html`<main id="main">
-      <section class="container hero">
-        <div>
-          ${race ? html`
-            <p class="soft">Next race, round ${race.round}</p>
-            <h1 class="display" style=${{ marginTop: "10px" }} aria-label=${race.race_name}>${titleLines(race.race_name).map((l, i) => html`<span key=${i} aria-hidden="true"><b>${l}</b></span>`)}</h1>
-            <div class="hero-meta">
-              <div><small>Date</small><b>${A.fmtDate(race.date)}</b></div>
-              <div><small>Circuit</small><b>${race.circuit_name}${race.locality ? ", " + race.locality : ""}</b></div>
-              <${Weather} w=${next.data.weather} />
-            </div>
-            <div class="row"><div class="countdown num">${days > 0 ? days : days === 0 ? "Today" : "Done"}${days > 0 ? html`<small>${days === 1 ? "day to go" : "days to go"}</small>` : null}</div></div>
-            <div class="row" style=${{ marginTop: "26px" }}><a class="btn primary" href="#/forecast">Open the full forecast</a><a class="btn" href="#/calendar">See the calendar</a></div>`
-          : next.loading ? html`<${A.Loading}>Loading the next race…<//>`
-          : html`<h1 class="display h-page">Between races</h1><p class="lead" style=${{ marginTop: "12px" }}>${next.error ? "The schedule service could not be reached. Check your internet connection and refresh." : "The season is over. The new calendar appears when it is published."}</p>`}
-        </div>
-        <div class="stack">${preds.length ? html`<${GridBoard} preds=${preds} qualifying=${pred.data.qualifying_available} />`
-          : pred.loading || rep.loading ? html`<${A.Loading} />`
-          : rep.data && rep.data.predictions && rep.data.predictions.length ? html`
-            <div><p class="soft">Last race model forecast</p><h2 class="display h-sec">${rep.data.race.race_name}</h2><p class="note">${A.fmtDate(rep.data.race.date)} · Historical prediction</p></div>
-            <${GridBoard} preds=${rep.data.predictions} historical=${true} />
-            <a class="btn" href="#/forecast">Explore forecast and results</a>`
-          : html`<${A.Empty} title="Forecast unavailable">A forecast will appear when race and model data are available.<//>`}</div>
-      </section>
+      <${HomeFeature} race=${race} predictions=${preds} report=${rep.data} />
+      <${ExploreLinks} />
 
       <section class="container" style=${{ paddingBottom: "90px" }}>
         <div class="split">

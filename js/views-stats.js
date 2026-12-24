@@ -65,13 +65,23 @@
 
   /* ---------- Drivers ---------- */
   function Drivers() {
-    const [sel, setSel] = useState(null), ss = A.useApi("/api/seasons"), season = ss.data && ss.data[0];
+    const readDriver = () => {
+      const key = location.hash.split("/")[2];
+      const d = key && A.DRIVERS.find(x => A.slug(x.key) === key);
+      return d ? d.name : null;
+    };
+    const [sel, setSel] = useState(readDriver), ss = A.useApi("/api/seasons"), season = ss.data && ss.data[0];
+    useEffect(() => {
+      const update = () => setSel(readDriver());
+      window.addEventListener("hashchange", update);
+      return () => window.removeEventListener("hashchange", update);
+    }, []);
     const st = A.useApi(season ? `/api/standings/${season}` : null), dr = A.useApi(season ? `/api/drivers/${season}` : null);
     if (sel) {
       const d = A.DRIVERS.filter((x) => x.name === sel)[0], T = A.TEAMS[d.team], x = (dr.data || []).filter((z) => A.lastKey(z.driver) === d.key)[0], row = (st.data || []).filter((z) => A.lastKey(z.driver) === d.key)[0];
       const first = d.name.split(" ")[0], rest = d.name.split(" ").slice(1).join(" ");
       return html`<main id="main" class="container page stack">
-        <button class="back" onClick=${() => setSel(null)}>← All drivers</button>
+        <button class="back" onClick=${() => { setSel(null); location.hash = "#/drivers"; }}>← All drivers</button>
         <section class="hero-driver" style=${{ "--team": T.c }}><div class="no num" aria-hidden="true">${d.no}</div><${A.Portrait} name=${d.name} />
           <div style=${{ position: "relative", fontSize: "1.6rem", fontStyle: "italic" }}>${first}</div><h1 class="display">${rest}</h1>
           <div class="meta"><span>${A.flag(A.NAT[d.key])} ${A.NATN[A.NAT[d.key]] || ""}</span><span>${T.n}</span><span class="num">Number ${d.no}</span></div></section>
@@ -79,7 +89,7 @@
         <div class="panel panel-pad">${dr.error ? html`<p class="soft">Season stats come from your API. Run <code>python -m src.data</code> and refresh.</p>` : html`<${DriverDetail} x=${x} color=${T.c} />`}</div></main>`;
     }
     return html`<main id="main" class="container page"><${A.PageHead} title="Drivers" sub="The 2026 grid. Select a driver for the races they have won and how they are doing." />
-      <div class="grid cols-4">${A.DRIVERS.map((d) => html`<button key=${d.name} class="dcard" style=${{ "--team": A.TEAMS[d.team].c }} onClick=${() => { setSel(d.name); window.scrollTo(0, 0); }} aria-label=${d.name + ", " + A.TEAMS[d.team].short}>
+      <div class="grid cols-4">${A.DRIVERS.map((d) => html`<button key=${d.name} class="dcard" style=${{ "--team": A.TEAMS[d.team].c }} onClick=${() => { setSel(d.name); location.hash = "#/drivers/" + A.slug(d.key); window.scrollTo(0, 0); }} aria-label=${d.name + ", " + A.TEAMS[d.team].short}>
         <span class="no num" aria-hidden="true">${d.no}</span><${A.Portrait} name=${d.name} alt="" />
         <span class="t"><small>${d.name.split(" ")[0]}</small><b>${d.name.split(" ").slice(1).join(" ")}</b><span>${A.flag(A.NAT[d.key])} ${A.TEAMS[d.team].short}</span></span></button>`)}</div></main>`;
   }
