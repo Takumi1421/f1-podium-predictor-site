@@ -29,69 +29,177 @@
     return html`<div><small>Forecast for race day</small><b class="num">${Math.round(w.temperature_min_c)}–${Math.round(w.temperature_max_c)} °C, ${w.precipitation_probability_max}% rain, wind ${Math.round(w.wind_speed_max_kmh)} km/h</b></div>`;
   }
 
-  function RaceStart() {
+  function RaceHighlights() {
     const { useEffect, useRef } = A.R;
-    const video = useRef(null), timers = useRef([]);
-    const reduced = useRef(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const [phase, setPhase] = useState(0), [playing, setPlaying] = useState(false), [failed, setFailed] = useState(false);
-    const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
-    const play = () => { if (video.current) video.current.play().catch(() => setPlaying(false)); };
-    const start = (replay) => {
-      clearTimers(); setPhase(0);
-      if (replay && video.current) { video.current.currentTime = 0; play(); }
-      for (let i = 1; i <= 5; i++) timers.current.push(setTimeout(() => setPhase(i), i * 400));
-      timers.current.push(setTimeout(() => setPhase(6), 2700));
+    const [clip, setClip] = useState(null), [active, setActive] = useState(false);
+    const [phase, setPhase] = useState(0), [thumb, setThumb] = useState("maxresdefault");
+    const stage = useRef(null), frame = useRef(null), timers = useRef([]), visible = useRef(true);
+    useEffect(() => {
+      let live = true;
+      const accept = j => {
+        if (live && j && /^[A-Za-z0-9_-]{11}$/.test(j.video_id || "")) {
+          setClip(old => !old || (j.published_at || j.race_date || "") >= (old.published_at || old.race_date || "") ? j : old);
+        }
+      };
+      fetch("./api/highlights.json").then(r => r.ok ? r.json() : null).then(accept).catch(() => {});
+      fetch("https://raw.githubusercontent.com/Takumi1421/f1-podium-predictor-site/main/api/highlights.json?t=" + Math.floor(Date.now()/600000))
+        .then(r => r.ok ? r.json() : null).then(accept).catch(() => {});
+      return () => { live = false; };
+    }, []);
+    useEffect(() => { setActive(false); setThumb("maxresdefault"); }, [clip && clip.video_id]);
+    const pause = () => {
+      if (frame.current) frame.current.contentWindow?.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}), "https://www.youtube-nocookie.com");
     };
     useEffect(() => {
-      if (!reduced.current) { play(); start(false); }
-      return clearTimers;
+      if (!stage.current || !("IntersectionObserver" in window)) return;
+      const observer = new IntersectionObserver(entries => {
+        visible.current = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.12;
+        if (!visible.current) pause();
+      }, { threshold: 0.12 });
+      observer.observe(stage.current);
+      return () => observer.disconnect();
     }, []);
-    const toggle = () => { if (video.current?.paused) play(); else video.current?.pause(); };
-    return html`<section class="race-stage" aria-label="F1 race centre video">
-      <video ref=${video} class="race-video" src="./media/race-start.mp4?v=10" poster="./media/race-start.jpg?v=10"
-        muted=${true} loop=${true} playsInline=${true} preload="metadata"
-        onPlay=${() => setPlaying(true)} onPause=${() => setPlaying(false)} onError=${() => setFailed(true)} />
-      <div class="stage-top">
-        <div class="start-lights" role="img" aria-label=${phase === 6 ? "Green light, go" : phase + " of 5 red lights"}>
-          ${[1,2,3,4,5].map(i => html`<span key=${i} class=${"start-light " + (phase === 6 ? "go" : phase >= i ? "red" : "")}></span>`)}
+    useEffect(() => () => timers.current.forEach(clearTimeout), []);
+    const lights = () => {
+      timers.current.forEach(clearTimeout); setPhase(0);
+      for (let i=1;i<=5;i++) timers.current.push(setTimeout(() => setPhase(i), i*350));
+      timers.current.push(setTimeout(() => setPhase(6), 2300));
+    };
+    const fullscreen = () => { if (stage.current?.requestFullscreen) stage.current.requestFullscreen().catch(() => {}); };
+    const id = clip && clip.video_id;
+    return html`<section class="highlights-stage" ref=${stage} aria-label="Latest Formula 1 race highlights">
+      ${active && id ? html`<iframe ref=${frame} class="highlights-player" title=${clip.title}
+        src=${"https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&enablejsapi=1&playsinline=1&origin=" + encodeURIComponent(location.origin)}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen=${true} referrerPolicy="strict-origin-when-cross-origin" onLoad=${() => { if (!visible.current) pause(); }} />`
+      : html`
+        ${id ? html`<img class="highlights-thumb" src=${"https://i.ytimg.com/vi/" + id + "/" + thumb + ".jpg"}
+          alt="" onError=${() => { if (thumb !== "hqdefault") setThumb("hqdefault"); }} />` : null}
+        <div class="highlights-top">
+          <div class="start-lights" role="img" aria-label=${phase === 6 ? "Green light" : phase + " of 5 red lights"}>
+            ${[1,2,3,4,5].map(i => html`<span key=${i} class=${"start-light " + (phase === 6 ? "go" : phase >= i ? "red" : "")}></span>`)}
+          </div>
+          <button class="stage-control" onClick=${lights}>Start lights</button>
         </div>
-        ${!failed ? html`<button class="stage-control" onClick=${toggle} aria-label=${playing ? "Pause race video" : "Play race video"}>${playing ? "Pause video" : "Play video"}</button>` : null}
+        ${id ? html`<button class="highlights-play" onClick=${() => setActive(true)} aria-label=${"Play " + clip.title}>
+          <span aria-hidden="true">▶</span> Play highlights
+        </button>` : null}
+        <div class="highlights-copy"><p class="stage-kicker"><span></span> Official Formula 1 highlights</p>
+          <h1 class="display">${clip ? clip.race_name : "Race highlights"}</h1>
+          <p>${clip ? "Latest race highlights from the official Formula 1 channel." : "Highlights will appear when the official video is available."}</p>
+        </div>`}
+      <div class="highlights-links">
+        ${id ? html`<a href=${"https://www.youtube.com/watch?v=" + id} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>` : null}
+        <button onClick=${fullscreen}>Fullscreen</button>
+        ${active ? html`<button onClick=${() => setActive(false)}>Close player</button>` : null}
       </div>
-      <div class="stage-copy">
-        <p class="stage-kicker"><span></span> APEX F1 Race Centre</p>
-        <h1 class="display">Lights out</h1>
-        <p>Explore the grid, race results and podium forecasts.</p>
-        <div class="stage-actions">
-          <button class="btn primary" onClick=${() => start(true)}>Run start sequence</button>
-          <a class="btn" href="#/forecast">Explore forecast →</a>
-        </div>
-      </div>
-      <span class="sr" role="status" aria-live="polite">${phase === 6 ? "Green light. Go." : ""}</span>
     </section>`;
   }
 
-  function Home() {
-    const status = A.useApi("/api/status"), lr = status.data && status.data.last_race;
-    const last = A.useApi(lr ? `/api/races/${lr.season}/${lr.round}` : null);
-    const report = A.useApi("/api/predictions/last");
-    return html`<main id="main" class="container home-race-centre">
-      <${RaceStart} />
-      <p class="video-credit">Race footage by <a href="https://commons.wikimedia.org/wiki/File:2021_Russian_Grand_Prix_-_start_for_warm-up.webm" target="_blank" rel="noopener noreferrer">rubin16 / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Trimmed, muted and resized</p>
-      ${last.data?.results?.length >= 3 ? html`<section class="home-result">
-        <div class="result-heading"><div><p class="home-kicker">Last race podium</p><h2 class="display">${last.data.race_name}</h2><p class="home-caption">${A.fmtDate(last.data.date)}</p></div>
-          <a class="home-text-link" href="#/calendar">Race calendar →</a></div>
-        <div class="result-podium">${last.data.results.slice(0,3).map(p => html`
-          <a key=${p.position} class=${"result-driver result-p" + p.position} href=${"#/drivers/" + A.slug(A.lastKey(p.driver))}>
-            <span class="result-photo"><${A.Portrait} name=${p.driver} alt="" /></span>
-            <span><small>${p.position === 1 ? "Winner" : "P" + p.position}</small><strong>${p.driver}</strong><em>${p.constructor}</em></span>
-          </a>`)}</div>
-      </section>` : null}
-      <div class="home-shortcuts"><a href="#/drivers">Drivers <span>→</span></a><a href="#/teams">Teams <span>→</span></a>
-        <a href="#/circuits">Circuits <span>→</span></a><a href="#/standings">Standings <span>→</span></a>
-        ${report.data?.metrics ? html`<a href="#/forecast">Model report <span>→</span></a>` : null}</div>
-    </main>`;
+
+  function Spotlight({ p, rank, forecast }) {
+    const d = A.driverByKey(p.driver), team = d ? A.TEAMS[d.team] : null;
+    const key = A.slug(A.lastKey(p.driver));
+    return html`<a class="spot-card" href=${"#/drivers/" + key} style=${{ "--team": team ? team.c : A.dcol(p.driver, p.constructor_id, p.constructor) }} aria-label=${p.driver + ", view driver profile"}>
+      <span class="spot-number" aria-hidden="true">${d ? d.no : ""}</span>
+      <span class="spot-tag">${forecast ? "Model rank " + rank : "Driver spotlight"}</span>
+      <${A.Portrait} name=${p.driver} alt="" />
+      <span class="spot-info"><span class="spot-first">${p.driver.split(" ")[0]}</span><strong>${p.driver.split(" ").slice(1).join(" ")}</strong>
+        <span class="spot-team">${team ? team.short : p.constructor}</span>
+        ${forecast ? html`<span class="spot-odds"><b>${pct(p.probability)}%</b> podium chance</span>` : null}
+      </span><span class="spot-arrow" aria-hidden="true">↗</span>
+    </a>`;
   }
 
+  function PodiumCard({ p }) {
+    const d = A.driverByKey(p.driver), team = d ? A.TEAMS[d.team] : null;
+    return html`<a class=${"podium-card podium-p" + p.position} href=${"#/drivers/" + A.slug(A.lastKey(p.driver))}
+      style=${{ "--team": A.dcol(p.driver, null, p.constructor) }} aria-label=${p.driver + ", podium position " + p.position + ", view profile"}>
+      <span class="podium-number" aria-hidden="true">${d ? d.no : ""}</span>
+      <span class="podium-badge">${p.position === 1 ? "Race winner" : "P" + p.position}</span>
+      <${A.Portrait} name=${p.driver} alt="" />
+      <span class="podium-label"><small>${p.driver.split(" ")[0]}</small><strong>${p.driver.split(" ").slice(1).join(" ")}</strong><span>${p.constructor}</span></span>
+      <span class="podium-arrow" aria-hidden="true">↗</span>
+    </a>`;
+  }
+
+  function HomeFeature({ race, predictions, report, last }) {
+    const historical = !predictions.length && !!(report && report.predictions && report.predictions.length);
+    const chosen = predictions.length ? predictions : historical ? report.predictions : [];
+    const raceName = historical ? report.race.race_name : race ? race.race_name : null;
+    return html`<section class="container home-feature">
+      <div class="home-intro">
+        <div class="home-kicker"><span></span> APEX F1 Race Centre</div>
+        <h1 class="display">${race ? race.race_name : "F1 Race Centre"}</h1>
+        <p class="home-lead">Explore podium forecasts, race results and the drivers behind the grid.</p>
+        <div class="row home-actions"><a class="btn primary" href="#/forecast">Explore forecast ↗</a><a class="btn" href="#/drivers">Meet the drivers</a></div>
+      </div>
+      ${last && last.results && last.results.length >= 3 ? html`
+        <div class="home-feature-head"><div><p class="home-kicker">Last race podium</p><h2 class="display">${last.race_name}</h2><p class="home-caption">${A.fmtDate(last.date)} · Race results</p></div>
+        <a class="home-text-link" href="#/calendar">Race calendar →</a></div>
+        <div class="podium-grid">${last.results.slice(0,3).map(p => html`<${PodiumCard} key=${p.position} p=${p} />`)}</div>` : null}
+      ${chosen.length ? html`
+        <div class="home-feature-head"><div><p class="home-kicker">${historical ? "Historical model forecast" : "Next race forecast"}</p><h2 class="display">${raceName || "Podium chances"}</h2>
+          ${historical ? html`<p class="home-caption">${A.fmtDate(report.race.date)} · Pre-race model estimates</p>` : null}</div>
+          <a class="home-text-link" href="#/forecast">Full forecast →</a></div>
+        <div class="spot-grid">${chosen.slice(0,3).map((p,i) => html`<${Spotlight} key=${p.driver} p=${p} rank=${i+1} forecast=${true} />`)}</div>` : null}
+    </section>`;
+  }
+
+
+  function ExploreLinks() {
+    const links = [
+      { title: "Drivers", detail: "Profiles, numbers and results", route: "drivers", people: ["Norris", "Verstappen"] },
+      { title: "Teams", detail: "Cars, engines and team details", route: "teams", people: ["Hamilton", "Leclerc"] },
+      { title: "Calendar", detail: "Race weekends and results", route: "calendar", people: [] }
+    ];
+    return html`<section class="container home-explore">
+      <div class="home-feature-head"><div><p class="home-kicker">Explore the site</p><h2 class="display">Around the grid</h2></div></div>
+      <div class="explore-grid">${links.map((l,i) => html`<a key=${l.route} class="explore-card explore-${i}" href=${"#/" + l.route}>
+        <span class="explore-art" aria-hidden="true">${l.people.length ? l.people.map(n => html`<${A.Portrait} key=${n} name=${n} alt="" />`) : html`<span class="calendar-art">GP<br/>CAL</span>`}</span>
+        <span class="explore-label"><strong>${l.title}</strong><small>${l.detail}</small></span><span class="explore-arrow" aria-hidden="true">→</span>
+      </a>`)}</div>
+    </section>`;
+  }
+
+
+  function Home() {
+    const next = A.useApi("/api/race/next"), pred = A.useApi("/api/predictions/next"), status = A.useApi("/api/status"), seasons = A.useApi("/api/seasons");
+    const season = seasons.data && seasons.data[0], lr = status.data && status.data.last_race;
+    const last = A.useApi(lr ? `/api/races/${lr.season}/${lr.round}` : null);
+    const stand = A.useApi(season ? `/api/standings/${season}` : null);
+    const rep = A.useApi("/api/predictions/last");
+    const race = next.data && next.data.race, preds = (pred.data && pred.data.predictions) || [];
+    const days = race ? A.daysUntil(race.date) : null;
+    return html`<main id="main">
+      <${RaceHighlights} />
+      <${HomeFeature} race=${race} predictions=${preds} report=${rep.data} last=${last.data} />
+      <${ExploreLinks} />
+
+      <section class="container" style=${{ paddingBottom: "90px" }}>
+        <div class="split">
+          <div class="panel panel-pad">
+            <h2 class="display h-sec">Last race</h2>
+            ${last.data ? html`<p class="soft" style=${{ marginBottom: "14px" }}>${last.data.race_name}, ${A.fmtDate(last.data.date)}</p>
+              <div class="podium3">${last.data.results.slice(0, 3).map((r) => html`<div key=${r.position} style=${{ "--team": A.dcol(r.driver, null, r.constructor) }}>
+                <div class="p">P${r.position}</div><div class="d">${surname(r.driver)}</div><small>${r.constructor}<br />from P${r.grid || "pit"}</small></div>`)}</div>
+              <p style=${{ marginTop: "14px" }}><a href="#/calendar">All results</a></p>`
+              : html`<${A.Loading} />`}
+          </div>
+          <div class="panel panel-pad">
+            <h2 class="display h-sec">Championship</h2>
+            ${stand.data ? html`<div class="mini">${stand.data.slice(0, 5).map((r, i) => html`<div key=${r.driver}><span class="pos ${i < 3 ? "top" : ""}">${i + 1}</span><span class="who"><span class="team-bar" style=${{ "--team": A.dcol(r.driver, r.constructor_id, r.constructor) }}></span><span class="name">${r.driver}</span></span><b class="num">${r.points}</b></div>`)}</div>
+              <p style=${{ marginTop: "12px" }}><a href="#/standings">Full standings</a></p>` : html`<${A.Loading} />`}
+          </div>
+          <div class="panel panel-pad">
+            <h2 class="display h-sec">Model track record</h2>
+            ${rep.data && rep.data.metrics ? html`<div class="row" style=${{ gap: "10px", marginBottom: "12px" }}><${A.Stat} label="Podium places called" value=${rep.data.metrics.podium_hits + "/3"} /><${A.Stat} label="Winner" value=${rep.data.metrics.winner_correct ? "Right" : "Missed"} /></div>
+              <p class="soft">For the ${rep.data.race.race_name}, retrained only on earlier races.</p><p style=${{ marginTop: "12px" }}><a href="#/forecast">See the report card</a></p>`
+              : rep.loading ? html`<${A.Loading} />` : html`<p class="soft">The last race report card is currently unavailable.</p>`}
+          </div>
+        </div>
+      </section></main>`;
+  }
 
   /* ---------- Forecast ---------- */
   function NextForecast() {
