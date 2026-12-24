@@ -10,15 +10,14 @@ A modular React (v5) dashboard covering the home overview, race forecasts, calen
 
 | Race Forecast & Report Card | 2026 Drivers Grid |
 | :---: | :---: |
-| ![Forecast]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 06" src="https://github.com/user-attachments/assets/fc5d0188-c377-4270-bd97-6fc25a2985ac" />
+| ![Forecast]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 06" src="https://github.com/user-attachments/assets/fc5d0188-c377-4270-bd97-6fc25a2985ac" />|
 | ![Drivers]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 23" src="https://github.com/user-attachments/assets/ce4f4d99-3e7b-4572-8e44-a932f23c34a1" />
-
+|
 | Circuits Explorer | Ask Search (Source-Grounded) |
 | :---: | :---: |
-| ![Circuits]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 31" src="https://github.com/user-attachments/assets/a9cbc9cf-4567-4096-b211-e74410f85ffc" />
-| ![Ask]![Uploading Screenshot 2026-12-24 at 16.14.39.png…]()
- |
-| *(Replace with: `16.14.31.png`)* | *(Replace with: `16.14.39.png`)* |
+| ![Circuits]<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 31" src="https://github.com/user-attachments/assets/a9cbc9cf-4567-4096-b211-e74410f85ffc" />|
+| ![Ask]!<img width="1680" height="1050" alt="Screenshot 2026-12-24 at 16 14 39" src="https://github.com/user-attachments/assets/e15d0a4d-288b-4f03-94f0-29f44c355b47" />|
+
 
 ## Features
 - **Home Dashboard** — Snapshot overview of the current season and featured race centre[span_7](start_span)[span_7](end_span)[span_8](start_span)[span_8](end_span)
