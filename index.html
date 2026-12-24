@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="./pages-shim.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem("f1-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.classList.add(t)}catch(e){document.documentElement.classList.add("dark")}})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APEX // F1 Telemetry Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800;1,900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#0B0C10;--panel:#111319;--line:rgba(255,255,255,.1);--red:#E10600;--muted:#8A90A0;--ink:#F5F7FA;--line2:rgba(255,255,255,.2);--grid:rgba(255,255,255,.025);--hover:rgba(255,255,255,.045);--bg-fade:rgba(11,12,16,.15);--shadow:none;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:50}
+.disp{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);transition:border-color .25s}
+.panel:hover{border-color:rgba(225,6,0,.65)}
+.panel::after{content:"";position:absolute;top:-1px;right:-1px;width:16px;height:16px;background:linear-gradient(225deg,var(--red) 50%,transparent 50%)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.marq{display:flex;width:max-content;animation:marq 40s linear infinite}.marq:hover{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+@keyframes pop{0%{transform:scale(1.7) skewX(-10deg);opacity:.2;color:var(--red)}100%{transform:scale(1) skewX(-10deg);opacity:1}}
+.pop{display:inline-block;animation:pop .32s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes blink{50%{opacity:.2}}.live{animation:blink 1.1s infinite}
+@keyframes grow{from{transform:scaleX(0)}}.grow{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ping{0%{r:7;opacity:.9}100%{r:20;opacity:0}}.ping{animation:ping 1s ease-out infinite}
+.sweep{position:relative;overflow:hidden;isolation:isolate;transition:transform .15s}.sweep:active{transform:scale(.96)}
+.sweep::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1;transform:translateX(-102%) skewX(-20deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.sweep:hover::before{transform:translateX(0) skewX(-20deg)}.sweep:hover{color:#000}
+.navl{position:relative}.navl::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .25s}.navl:hover::after{transform:scaleX(1)}
+.row{border-left:3px solid transparent;transition:background .2s,border-color .2s}.row:hover,.row:focus-visible{background:var(--hover);border-left-color:var(--red);outline:none}
+.xh{position:absolute;background:rgba(225,6,0,.55);pointer-events:none;opacity:0;transition:opacity .3s}.hero:hover .xh{opacity:1}
+.seg{transition:background .08s,box-shadow .08s}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.tabin{animation:tabin .4s cubic-bezier(.2,.8,.2,1)}@keyframes tabin{from{opacity:0;transform:translateY(14px)}}
+@keyframes flashp{0%,100%{opacity:1}50%{opacity:.3}}.flashp{animation:flashp .4s 8}
+.purple-glow{border-color:#A855F7!important;box-shadow:0 0 0 1px #A855F7,0 0 30px rgba(168,85,247,.5)}
+.panel:hover .car{transform:translateX(10px)}
+@keyframes drive{from{transform:translateX(-35vw)}to{transform:translateX(125vw)}}
+.drive{animation:drive var(--d,9s) linear var(--dl,0s) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .3s linear infinite;animation-play-state:paused}
+.panel:hover .spin,.run .spin{animation-play-state:running}
+@keyframes road{to{background-position:-80px 0}}
+.road{background:repeating-linear-gradient(90deg,#3A4052 0 40px,transparent 40px 80px);background-size:80px 3px;animation:road .45s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(42px) skewX(-6deg)}}
+.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardrive{from{transform:translateX(-130%)}}
+.rv.in .car{animation:cardrive 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+.panel{box-shadow:var(--shadow)}
+.svg-ink{fill:var(--ink)}.svg-muted{fill:var(--muted)}
+body,.panel{transition:background-color .3s,color .3s,border-color .3s}
+html.light{--bg:#F8F9FA;--panel:#FFFFFF;--ink:#0B0C10;--muted:#5B6270;--line:rgba(11,12,16,.12);--line2:rgba(11,12,16,.24);--grid:rgba(11,12,16,.045);--hover:rgba(11,12,16,.045);--bg-fade:rgba(248,249,250,.15);--shadow:0 1px 0 rgba(11,12,16,.06),0 3px 0 rgba(11,12,16,.05),0 16px 26px -18px rgba(11,12,16,.55);color-scheme:light}
+html.light .bg-\[\#0B0C10\]{background-color:var(--bg)}
+html.light .text-white{color:var(--ink)}
+html.light .text-white\/40{color:rgba(11,12,16,.45)}
+html.light .text-white\/50{color:rgba(11,12,16,.55)}
+html.light .text-white\/60{color:rgba(11,12,16,.65)}
+html.light .text-white\/70{color:rgba(11,12,16,.74)}
+html.light .text-white\/80{color:rgba(11,12,16,.84)}
+html.light .hover\:text-white:hover{color:var(--ink)}
+html.light .text-\[\#8A90A0\]{color:var(--muted)}
+html.light .border-white\/10{border-color:var(--line)}
+html.light .border-white\/20{border-color:var(--line2)}
+html.light .border-white\/30{border-color:rgba(11,12,16,.34)}
+html.light .bg-white\/5{background-color:rgba(11,12,16,.04)}
+html.light .bg-white\/10{background-color:rgba(11,12,16,.07)}
+html.light .hover\:bg-white\/10:hover{background-color:rgba(11,12,16,.07)}
+html.light .bg-black\/20{background-color:rgba(11,12,16,.025)}
+html.light .bg-black\/30{background-color:rgba(11,12,16,.035)}
+html.light .bg-black\/50{background-color:rgba(11,12,16,.05)}
+html.light .bg-white{background-color:var(--ink)}
+html.light .bg-white.text-black{color:#fff}
+html.light .bg-\[\#8B1FD6\]{color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+.pages-note{padding:6px 16px;background:#181b23;color:#c8cbd3;font:12px system-ui;text-align:center;border-bottom:1px solid #343846} .panel{border-radius:8px} .hero{border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="pages-note">GitHub Pages · Published data snapshot</div><div id="root"></div>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{disp:['"Barlow Condensed"','Impact','sans-serif'],mono:['"JetBrains Mono"','monospace']}}}};
+const e=React.createElement,{useState,useEffect,useRef,useMemo}=React;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),LAP=36,R="#E10600",T0=performance.now(),clk=()=>(performance.now()-T0)/1000+LAP-8;
+const IC={moon:["M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"],sun:["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z","M12 2v2","M12 20v2","m4.93 4.93 1.41 1.41","m17.66 17.66 1.41 1.41","M2 12h2","M20 12h2","m6.34 17.66-1.41 1.41","m19.07 4.93-1.41 1.41"],thermo:["M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"],cloud:["M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"],
+wind:["M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2","M9.6 4.6A2 2 0 1 1 11 8H2","M12.6 19.4A2 2 0 1 0 14 16H2"],
+flag:["M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z","M4 22v-7"],zap:["M13 2 3 14h9l-1 8 10-12h-9l1-8z"],
+activity:["M22 12h-4l-3 9L9 3l-3 9H2"],gauge:["m12 14 4-4","M3.34 19a10 10 0 1 1 17.32 0"],chev:["m6 9 6 6 6-6"]};
+const Icon=({n,s=16,c=""})=>e("svg",{width:s,height:s,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round",className:c,"aria-hidden":true},IC[n].map((d,i)=>e("path",{key:i,d})));
+
+function Reveal({children,className="",delay=0}){const r=useRef(),[on,set]=useState(false);
+ useEffect(()=>{const o=new IntersectionObserver(([x])=>{if(x.isIntersecting){set(true);o.disconnect()}},{threshold:.1});o.observe(r.current);return()=>o.disconnect()},[]);
+ return e("div",{ref:r,style:{transitionDelay:delay+"ms"},className:`rv ${on?"in":""} ${className}`},children)}
+function Count({to,dur=900}){const[v,s]=useState(0);
+ useEffect(()=>{let f,t0;const st=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/dur);s(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)f=requestAnimationFrame(st)};f=requestAnimationFrame(st);return()=>cancelAnimationFrame(f)},[to]);return v}
+const Head=({no,t,sub})=>e("div",{className:"flex items-end gap-4 mb-6"},e("span",{className:"mono text-[#E10600] font-extrabold text-sm pb-2"},no),
+ e("div",null,e("h2",{className:"disp text-4xl sm:text-5xl leading-none"},t),e("p",{className:"mono text-[11px] text-[#8A90A0] mt-1 tracking-wider"},sub)),e("div",{className:"flex-1 h-px bg-white/10 mb-2"}));
+
+function Header(){const bar=useRef();
+ useEffect(()=>{const f=()=>{const h=document.documentElement;bar.current.style.transform=`scaleX(${h.scrollTop/((h.scrollHeight-h.clientHeight)||1)})`};addEventListener("scroll",f,{passive:true});f();return()=>removeEventListener("scroll",f)},[]);
+ return e("header",{className:"sticky z-40 bg-[#0B0C10] border-b border-white/10",style:{top:"env(safe-area-inset-top,0px)"}},
+  e("div",{className:"max-w-7xl mx-auto px-4 h-14 flex items-center justify-between"},
+   e("a",{href:"#top",className:"disp text-2xl flex items-center gap-2"},e("span",{className:"inline-block w-3 h-6 bg-[#E10600]",style:{transform:"skewX(-18deg)"}}),"APEX",e("span",{className:"text-[#E10600]"},"//F1")),
+   e("nav",{className:"hidden sm:flex gap-7 mono text-xs tracking-widest"},[].map(([l,h])=>e("a",{key:l,href:h,className:"navl uppercase text-white/80 hover:text-white"},l))),
+   e("div",{className:"flex items-center gap-4"},e(StatusBadge),e("span",{className:"mono text-[11px] flex items-center gap-2"},e("i",{className:"live w-2 h-2 bg-[#E10600] rounded-full"}),"LIVE"),e(ThemeBtn))),
+  e("div",{ref:bar,className:"h-[2px] bg-[#E10600] origin-left",style:{transform:"scaleX(0)"}}))}
+
+function Ticker(){return e("div",{className:"border-y border-white/10 bg-black/50 px-4 py-3 mono text-xs text-[#8A90A0] text-center"},"NO LIVE TELEMETRY · This dashboard uses published race data and clearly labelled forecasts.")}
+
+function Hero({go}){const r=useRef(),[tt,setT]=useState(41.2);
+ useEffect(()=>{const id=setInterval(()=>setT(t=>clamp(t+(Math.random()-.5)*.6,39.5,42.5)),2000);return()=>clearInterval(id)},[]);
+ const mv=ev=>{const b=r.current.getBoundingClientRect();r.current.style.setProperty("--mx",ev.clientX-b.left+"px");r.current.style.setProperty("--my",ev.clientY-b.top+"px")};
+ return e("section",{id:"top"},e("div",{ref:r,onPointerMove:mv,className:"hero relative overflow-hidden"},e("div",{className:"absolute inset-0 opacity-30 pointer-events-none"},e(Pic,{srcs:["./img/hero.jpg"],alt:"",cls:"object-center"},null)),e("div",{className:"absolute inset-0 pointer-events-none",style:{background:"linear-gradient(90deg,var(--bg) 28%,var(--bg-fade))"}}),
+  e("i",{className:"xh top-0 bottom-0 w-px",style:{left:"var(--mx,50%)"}}),e("i",{className:"xh left-0 right-0 h-px",style:{top:"var(--my,50%)"}}),
+  e("div",{className:"relative max-w-7xl mx-auto px-4 pt-14 pb-12 grid lg:grid-cols-12 gap-8 items-end"},
+   e("div",{className:"lg:col-span-8"},
+    e("p",{className:"mono text-xs tracking-[.25em] text-[#E10600] flex items-center gap-2 mb-5"},e("i",{className:"live w-2 h-2 bg-[#E10600] rounded-full"}),"RACE INTELLIGENCE · NEXT GRAND PRIX"),
+    e("h1",{className:"disp text-6xl sm:text-8xl lg:text-9xl leading-[.88] rise",style:{transform:"skewX(-6deg)"}},"The grid",e("br"),e("span",{className:"text-transparent",style:{WebkitTextStroke:"2px var(--ink)"}},"never "),e("span",{className:"text-[#E10600]"},"sleeps")),
+    e("p",{className:"mt-6 max-w-xl text-white/70"},"Next-race intelligence, podium forecasts and circuit information in one precision cockpit."),
+    e("div",{className:"mt-8 flex flex-wrap gap-3"},
+     e("a",{href:"#live",onClick:x=>{x.preventDefault();go("live")},className:"sweep bg-[#E10600] px-6 py-3 disp text-lg",style:{clipPath:"polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)"}},e("span",null,"Explore race hub")),
+     e("a",{href:"#predictor",onClick:x=>{x.preventDefault();go("predictor")},className:"sweep border border-white/30 px-6 py-3 disp text-lg"},e("span",null,"Predict the podium")))),
+   e("div",{className:"lg:col-span-4 rise",style:{animationDelay:".25s"}},e(StartLights)))),
+  e(Lane),e(Ticker))}
+
+const GEARS=[0,78,112,148,186,226,268,305];
+const prof=p=>clamp(205+98*Math.sin(6.2832*p*3)+42*Math.sin(6.2832*p*7+1),68,336);
+const fmt=s=>`${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,"0")}`;
+function Telemetry({k,setK}){const D=DRV[k];
+ const[d,setD]=useState({sp:120,rpm:7000,g:3,th:60,br:0,gx:0,gy:0,p:0}),[lap,setLap]=useState({n:1,last:null}),[show,setShow]=useState(false),
+ hist=useRef(Array(80).fill(120)),prev=useRef(120),rpm=useRef(7000),lk=useRef(null);
+ useEffect(()=>{lk.current=null;hist.current=Array(80).fill(120);setLap({n:1,last:null});const cf=CFG[k],id=setInterval(()=>{const c=clk()-cf.off*LAP,lp=Math.floor(c/LAP),p=(((c%LAP)+LAP)%LAP)/LAP,sp=clamp(prof(p)+cf.bias+(Math.random()-.5)*2,60,345),dv=sp-prev.current;prev.current=sp;
+  if(lk.current===null)setLap({n:lp+1,last:null});else if(lp!==lk.current){setLap({n:lp+1,last:84-cf.bias*.05+(Math.random()-.5)*1.6});setShow(true);setTimeout(()=>setShow(false),3400)}lk.current=lp;
+  let g=1;GEARS.forEach((v,i)=>{if(sp>=v)g=i+1});const lo=GEARS[g-1],hi=GEARS[g]||340;
+  rpm.current+=(clamp(7200+((sp-lo)/(hi-lo))*5600,4500,13200)-rpm.current)*.2;
+  hist.current=[...hist.current.slice(1),sp];
+  setD({sp,g,p,rpm:clamp(rpm.current+Math.sin(performance.now()/110)*90,4000,13400),br:clamp(-dv*30,0,100),th:dv>-.2?clamp(55+dv*25,35,100):0,
+   gy:clamp(4.6*Math.sin(6.2832*p*5+.5)*(1-sp/430)*1.6,-5,5),gx:clamp(-dv*.5,-4.5,3)})},60);return()=>clearInterval(id)},[k]);
+ const pts=hist.current.map((v,i)=>`${i*5},${60-(v-60)/280*56}`).join(" "),lit=Math.round(d.rpm/13200*24),sec=Math.floor(d.p*3);
+ const Pedal=({v,l,c})=>e("div",{className:"flex flex-col items-center gap-1"},e("div",{className:"w-5 h-24 bg-white/10 relative overflow-hidden"},e("div",{className:"absolute bottom-0 inset-x-0",style:{height:v+"%",background:c,transition:"height .08s linear"}})),e("span",{className:"mono text-[10px] text-[#8A90A0]"},l));
+ return e("div",{className:"panel p-5 sm:p-7 transition-shadow duration-200 "+(show?"purple-glow":"")},
+  show&&e("div",{className:"absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-5 py-3 bg-[#8B1FD6] flashp mono text-xs sm:text-sm font-extrabold tracking-wider"},e(Icon,{n:"flag",s:18}),"SECTOR PURPLE","  ·  LAP "+(lap.n-1)+" REGISTERED  ·  "+fmt(lap.last)),
+  e("div",{className:"flex flex-wrap items-center gap-4 pb-5 mb-5 border-b border-white/10 "+(show?"mt-10":"")},
+   e("div",{key:"t"+k,className:"tabin w-16 h-16 shrink-0 overflow-hidden",style:{clipPath:"polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)"}},e(Tile,{name:FULLN[k]})),
+   e("div",{className:"min-w-0"},e("p",{className:"mono text-[11px] tracking-widest font-extrabold",style:{color:D.c}},D.team.toUpperCase()+"  ·  #"+D.no),e("h3",{key:"n"+k,className:"disp text-3xl sm:text-5xl leading-none tabin"},FULLN[k])),
+   e("div",{className:"flex flex-wrap gap-2 sm:ml-auto"},GRID.map(g=>{const c=DRV[g],on=g===k;return e("button",{key:g,onClick:()=>setK(g),"aria-pressed":on,title:FULLN[g]+" · "+c.team,className:"mono text-xs font-extrabold px-3 py-2 border transition-all duration-200 hover:-translate-y-0.5 "+(on?"text-black":"text-white/80 hover:text-white"),style:{borderColor:c.c,borderLeftWidth:4,background:on?c.c:"transparent"}},g.slice(0,3).toUpperCase())}))),
+  e("div",{className:"flex flex-wrap items-center gap-x-8 gap-y-3 mono text-xs mb-5"},
+   e("span",null,e("span",{className:"text-[#8A90A0]"},"LAP "),e("b",{className:"text-base"},lap.n)),e("span",null,e("span",{className:"text-[#8A90A0]"},"CURRENT "),e("b",{className:"text-base"},fmt(d.p*84))),
+   e("span",null,e("span",{className:"text-[#8A90A0]"},"LAST "),e("b",{className:"text-base "+(show?"text-[#C084FC]":"")},lap.last?fmt(lap.last):"-:--.---")),
+   e("div",{className:"flex gap-1 flex-1 min-w-[160px]"},[0,1,2].map(i=>e("div",{key:i,className:"flex-1 h-2 bg-white/10 relative overflow-hidden"},e("div",{className:"h-full",style:{width:(i<sec?100:i===sec?(d.p*3%1)*100:0)+"%",background:show&&i<sec?"#A855F7":i<sec?"#fff":R}}))))),
+  e("div",{className:"flex gap-[3px] mb-6"},Array.from({length:24},(_,i)=>e("i",{key:i,className:"seg flex-1 h-4",style:{background:i<lit?(i>=19?R:"#fff"):"rgba(255,255,255,.1)",boxShadow:i<lit&&i>=19?"0 0 10px "+R:"none"}}))),
+  e("div",{className:"grid md:grid-cols-12 gap-8"},
+   e("div",{className:"md:col-span-5"},e("p",{className:"mono text-[11px] text-[#8A90A0] tracking-widest"},"SPEED · KM/H"),
+    e("div",{className:"mono font-extrabold text-7xl sm:text-8xl leading-none"},Math.round(d.sp)),
+    e("div",{className:"h-1.5 bg-white/10 mt-3"},e("div",{className:"h-full",style:{background:D.c,width:d.sp/340*100+"%",transition:"width .06s linear"}})),
+    e("svg",{viewBox:"0 0 395 64",className:"w-full mt-4 h-16"},e("polyline",{points:pts,fill:"none",stroke:D.c,strokeWidth:2,strokeLinejoin:"round"})),
+    e("p",{className:"mono text-[10px] text-[#8A90A0] mt-1"},"LAST 5 SEC")),
+   e("div",{className:"md:col-span-3 flex md:flex-col items-center md:items-start gap-8 md:gap-4"},
+    e("div",null,e("p",{className:"mono text-[11px] text-[#8A90A0] tracking-widest"},"GEAR"),e("div",{key:d.g,className:"disp text-8xl leading-none pop"},d.g),
+     e("p",{className:"mono text-sm mt-2"},Math.round(d.rpm).toLocaleString()," ",e("span",{className:"text-[#8A90A0] text-xs"},"RPM"))),
+    e("div",{className:"flex gap-4"},e(Pedal,{v:d.th,l:"THR",c:"#fff"}),e(Pedal,{v:d.br,l:"BRK",c:R}))),
+   e("div",{className:"md:col-span-4"},e("p",{className:"mono text-[11px] text-[#8A90A0] tracking-widest mb-2"},"G-FORCE"),
+    e("div",{className:"flex items-center gap-5"},
+     e("svg",{viewBox:"0 0 120 120",className:"w-36 h-36 shrink-0"},[20,40,58].map(r=>e("circle",{key:r,cx:60,cy:60,r,fill:"none",stroke:"rgba(255,255,255,.12)"})),
+      e("path",{d:"M60 2v116M2 60h116",stroke:"rgba(255,255,255,.12)"}),e("circle",{cx:60+d.gy*11,cy:60+d.gx*11,r:5,fill:R,style:{transition:"all .06s linear",filter:"drop-shadow(0 0 5px "+R+")"}})),
+     e("div",{className:"mono text-sm space-y-1"},e("p",null,e("span",{className:"text-[#8A90A0]"},"LAT "),Math.abs(d.gy).toFixed(2),"g"),e("p",null,e("span",{className:"text-[#8A90A0]"},"LON "),d.gx.toFixed(2),"g"),
+      e("p",{className:"text-[#E10600] text-xs pt-1 flex items-center gap-1"},e(Icon,{n:"activity",s:12}),"SIMULATED LAP")))))) }
+
+/* Roster (names, colours, numbers) = 2026 entry list. Points here are a round-12 snapshot used ONLY by the sample predictor. */
+const TEAMS=[["McLaren","#FF8000","MCL",[["L. Norris",159,2,1],["O. Piastri",106,0,81]]],["Ferrari","#E8002D","SF",[["C. Leclerc",155,1,16],["L. Hamilton",183,1,44]]],["Red Bull","#3671C6","RBR",[["M. Verstappen",112,0,3],["I. Hadjar",71,0,6]]],
+["Mercedes","#27F4D2","MER",[["G. Russell",183,2,63],["K. Antonelli",242,6,12]]],["Williams","#64C4FF","WIL",[["A. Albon",5,0,23],["C. Sainz",6,0,55]]],["Aston Martin","#229971","AMR",[["F. Alonso",3,0,14],["L. Stroll",0,0,18]]],
+["Racing Bulls","#6692FF","RB",[["L. Lawson",51,0,30],["A. Lindblad",25,0,41]]],["Haas","#B6BABD","HAS",[["E. Ocon",3,0,31],["O. Bearman",18,0,87]]],["Alpine","#FF87BC","ALP",[["P. Gasly",35,0,10],["F. Colapinto",19,0,43]]],["Audi","#F50537","AUD",[["N. Hulkenberg",6,0,27],["G. Bortoleto",10,0,5]]],["Cadillac","#9AA0AB","CAD",[["S. Perez",0,0,11],["V. Bottas",0,0,77]]]];
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),key=n=>norm(n.trim().split(" ").pop()),slug=s=>norm(s).replace(/[^a-z0-9]+/g,"-");
+const DRV={};TEAMS.forEach(([n,c,i,ds])=>ds.forEach(([nm,p,w,no])=>{DRV[key(nm)]={nm,p,w,no,team:n,c}}));
+const FULLN={norris:"Lando Norris",piastri:"Oscar Piastri",verstappen:"Max Verstappen",tsunoda:"Yuki Tsunoda",leclerc:"Charles Leclerc",hamilton:"Lewis Hamilton",russell:"George Russell",antonelli:"Kimi Antonelli",albon:"Alexander Albon",sainz:"Carlos Sainz",alonso:"Fernando Alonso",stroll:"Lance Stroll",lawson:"Liam Lawson",hadjar:"Isack Hadjar",ocon:"Esteban Ocon",bearman:"Oliver Bearman",gasly:"Pierre Gasly",colapinto:"Franco Colapinto",hulkenberg:"Nico Hülkenberg",bortoleto:"Gabriel Bortoleto",lindblad:"Arvid Lindblad",perez:"Sergio Pérez",bottas:"Valtteri Bottas"};
+const GRID=["norris","piastri","verstappen","leclerc","hamilton","russell","antonelli","alonso"],CFG={};GRID.forEach((g,i)=>{CFG[g]={off:i*.03,bias:(3-i)*2.5}});
+
+
+/* Photos: drop licensed images in img/drivers/<lastname>.jpg, img/cars/<team>.jpg - they replace the illustrations automatically */
+const Pic=({src,srcs,alt,cls="object-top",children})=>{const L=srcs||[src],[i,setI]=useState(0);useEffect(()=>{setI(0)},[L.join("|")]);return i>=L.length?children:e("img",{src:L[i],alt,loading:"lazy",onError:()=>setI(i+1),className:"w-full h-full object-cover "+cls})};
+const Badge=({c,no})=>e("svg",{viewBox:"0 0 100 100",className:"w-full h-full block"},e("rect",{width:100,height:100,fill:"#0B0C10"}),e("polygon",{points:"0,0 100,0 0,100",fill:c}),e("text",{x:50,y:66,textAnchor:"middle",fontSize:46,fill:"#fff",stroke:"#0B0C10",strokeWidth:3,paintOrder:"stroke",className:"disp"},no));
+const Tile=({name})=>{const d=DRV[key(name)]||{c:"#555",no:"?"},s=slug(key(name));return e("div",{className:"w-full h-full overflow-hidden"},e(Pic,{srcs:[`./img/drivers/${s}.jpg`,`./img/drivers/${s}.svg`],alt:name},e(Badge,{c:d.c,no:d.no})))};
+const CarArt=({c,no})=>e("svg",{viewBox:"0 0 320 100",className:"car w-full h-auto",style:{transform:"scaleX(-1)",transition:"transform .45s cubic-bezier(.2,.8,.2,1)"}},
+ e("rect",{x:8,y:70,width:56,height:5,fill:"#1b1e27"}),e("rect",{x:8,y:64,width:6,height:14,fill:c}),e("path",{d:"M14 70 L62 62 L128 56 L172 40 L214 42 L262 54 L296 56 L304 70 Z",fill:c}),
+ e("path",{d:"M128 56 L172 40 L214 42 L262 54 L214 54 Z",fill:"rgba(0,0,0,.3)"}),e("path",{d:"M168 42 Q186 20 206 42",fill:"none",stroke:"#d6d9e0",strokeWidth:3}),
+ e("rect",{x:268,y:22,width:30,height:5,fill:"#1b1e27"}),e("rect",{x:292,y:18,width:4,height:38,fill:c}),e("rect",{x:278,y:27,width:3,height:28,fill:"#1b1e27"}),
+ [78,238].map(x=>e("g",{key:x},e("circle",{cx:x,cy:72,r:x<100?15:17,fill:"#0a0a0c",stroke:"#2a2d37",strokeWidth:2}),e("circle",{cx:x,cy:72,r:7,fill:"#9aa0ad"}),e("g",{className:"spin"},e("rect",{x:x-1.5,y:62,width:3,height:20,fill:"#3a3f4d"}),e("rect",{x:x-10,y:70.5,width:20,height:3,fill:"#3a3f4d"})))),
+ e("text",{x:222,y:52,fontSize:12,fill:"#fff",className:"mono",fontWeight:800},no));
+
+/* Team + engine facts: Wikipedia 2026 season page, Wikipedia team pages, F1/Motorsport.com/The Race, checked 15 Oct 2026. Staff change often: re-check before relying on them. */
+const PU={mercedes:{n:"Mercedes-AMG F1 M17 E Performance",by:"Mercedes-AMG High Performance Powertrains",at:"Brixworth, UK",teams:"Mercedes, McLaren, Williams, Alpine"},
+ ferrari:{n:"Ferrari 067/6",by:"Ferrari",at:"Maranello, Italy",teams:"Ferrari, Haas, Cadillac"},
+ honda:{n:"Honda RA626H",by:"Honda Racing Corporation (HRC)",at:"Japan",teams:"Aston Martin"},
+ rbf:{n:"Red Bull Ford DM01",by:"Red Bull Ford Powertrains",at:"Milton Keynes, UK",teams:"Red Bull, Racing Bulls"},
+ audi:{n:"Audi AFR 26 Hybrid",by:"Audi Formula Racing",at:"Neuburg, Germany",teams:"Audi"}};
+const TINFO={
+ mclaren:{n:"McLaren Mastercard F1 Team",c:"#FF8000",a:"#47C7FC",tp:"Andrea Stella",ch:"MCL40",pu:"mercedes",role:"Customer",dr:[["Lando Norris",1],["Oscar Piastri",81]]},
+ ferrari:{n:"Scuderia Ferrari HP",c:"#E8002D",a:"#FFF200",tp:"Frédéric Vasseur",ch:"SF-26",pu:"ferrari",role:"Works",dr:[["Charles Leclerc",16],["Lewis Hamilton",44]]},
+ redbull:{n:"Oracle Red Bull Racing",c:"#3671C6",a:"#F7D117",tp:"Laurent Mekies (Team Principal & CEO)",ch:"RB22",pu:"rbf",role:"Works",dr:[["Max Verstappen",3],["Isack Hadjar",6]]},
+ mercedes:{n:"Mercedes-AMG Petronas F1 Team",c:"#27F4D2",a:"#C0C0C0",tp:"Toto Wolff (Team Principal & CEO)",ch:"F1 W17",pu:"mercedes",role:"Works",dr:[["Kimi Antonelli",12],["George Russell",63]]},
+ williams:{n:"Atlassian Williams F1 Team",c:"#64C4FF",a:"#1868DB",tp:"James Vowles",ch:"FW48",pu:"mercedes",role:"Customer",dr:[["Alexander Albon",23],["Carlos Sainz",55]]},
+ astonmartin:{n:"Aston Martin Aramco F1 Team",c:"#229971",a:"#CEDC00",tp:"Adrian Newey (Team Principal & Managing Technical Partner)",ch:"AMR26",pu:"honda",role:"Works partner",dr:[["Fernando Alonso",14],["Lance Stroll",18]]},
+ racingbulls:{n:"Visa Cash App Racing Bulls F1 Team",c:"#6692FF",a:"#FFFFFF",tp:"Alan Permane",ch:"VCARB 03",pu:"rbf",role:"Customer",dr:[["Liam Lawson",30],["Arvid Lindblad",41]]},
+ haas:{n:"TGR Haas F1 Team",c:"#B6BABD",a:"#E10600",tp:"Ayao Komatsu",ch:"VF-26",pu:"ferrari",role:"Customer",dr:[["Esteban Ocon",31],["Oliver Bearman",87]]},
+ alpine:{n:"BWT Alpine F1 Team",c:"#FF87BC",a:"#0093CC",tp:"Steve Nielsen (Managing Director) · Flavio Briatore (Executive Advisor)",ch:"A526",pu:"mercedes",role:"Customer",dr:[["Pierre Gasly",10],["Franco Colapinto",43]]},
+ audi:{n:"Audi Revolut F1 Team",c:"#F50537",a:"#FFFFFF",tp:"Mattia Binotto (CEO & Team Principal) · Allan McNish (Racing Director)",ch:"R26",pu:"audi",role:"Works",note:"Earlier 2026 reports named Jonathan Wheatley as team principal; sources differ.",dr:[["Nico Hülkenberg",27],["Gabriel Bortoleto",5]]},
+ cadillac:{n:"Cadillac Formula 1 Team",c:"#9AA0AB",a:"#C0C0C0",tp:"Marcin Budkowski (Team Principal) · Dan Towriss (CEO)",ch:"MAC-26",pu:"ferrari",role:"Customer (own GM engine from 2029)",note:"Earlier reports named Graeme Lowdon as team principal; sources differ.",dr:[["Sergio Pérez",11],["Valtteri Bottas",77]]}};
+const TK=[[/racing.?bulls|\brb\b|rb_f1|visa/,"racingbulls"],[/red.?bull/,"redbull"],[/mercedes/,"mercedes"],[/mclaren/,"mclaren"],[/ferrari/,"ferrari"],[/aston/,"astonmartin"],[/alpine/,"alpine"],[/williams/,"williams"],[/haas/,"haas"],[/audi|sauber/,"audi"],[/cadillac/,"cadillac"]];
+const tkey=(id,name)=>{const s=((id||"")+" "+(name||"")).toLowerCase();const m=TK.find(([re])=>re.test(s));return m?m[1]:null};
+const tcol=(id,name)=>{const k=tkey(id,name);return k?TINFO[k].c:"#8A90A0"};
+function useJson(url){const[s,set]=useState({d:null,err:false,done:false});useEffect(()=>{if(!url)return undefined;let off=false;fetch(url).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!off)set({d,err:false,done:true})}).catch(()=>{if(!off)set({d:null,err:true,done:true})});return()=>{off=true}},[url]);return s}
+const Stat=({l,v})=>e("div",{className:"border border-white/10 px-4 py-2 min-w-[5.5rem]"},e("p",{className:"mono text-[10px] tracking-widest text-[#8A90A0]"},l),e("b",{className:"mono text-xl"},v));
+const Form=({x})=>e("div",{className:"flex flex-wrap gap-2 mt-2"},x.recent.map(r=>e("div",{key:r.round,title:r.race_name+" · grid "+r.grid+" · "+r.status,className:"mono text-xs px-3 py-2 border",style:{borderColor:r.position===1?GOOD:r.position<=3?"#FACC15":"var(--line2)",color:r.position<=3?"var(--ink)":"var(--muted)"}},"R"+r.round+" · P"+r.position)));
+function DriverDetail({x,c,compact}){
+ if(!x)return e("p",{className:"text-sm text-white/60"},"No race data for this driver in the current season yet.");
+ return e("div",null,
+  e("div",{className:"flex flex-wrap gap-2 mb-4"},e(Stat,{l:"WINS",v:x.wins.length}),e(Stat,{l:"PODIUMS",v:x.podiums}),e(Stat,{l:"POLES",v:x.poles}),e(Stat,{l:"DNFS",v:x.dnfs}),e(Stat,{l:"RACES",v:x.races})),
+  e("p",{className:"mono text-[11px] tracking-widest text-[#E10600] mb-2"},"RACES WON"),
+  x.wins.length?e("div",{className:compact?"grid gap-2":"grid sm:grid-cols-2 gap-2"},x.wins.map(w=>e("div",{key:w.round,className:"flex items-center gap-3 border-l-4 bg-white/5 px-3 py-2",style:{borderColor:c}},e("span",{className:"mono text-xs text-[#E10600] font-extrabold"},"R"+w.round),e("span",{className:"disp text-lg leading-tight"},w.race_name),e("span",{className:"ml-auto mono text-[10px] text-[#8A90A0]"},w.date)))):
+   e("p",{className:"text-sm text-white/60"},"No race wins yet this season (best finish: P"+x.best_finish+")."),
+  e("p",{className:"mono text-[11px] tracking-widest text-[#8A90A0] mt-4"},"LAST 5 RESULTS"),e(Form,{x}))}
+function TeamDetail({r,drivers,pts}){const k=tkey(r.cid,r.n),T=k&&TINFO[k],P=T&&PU[T.pu],mine=drivers.filter(d=>d.constructor_id===r.cid);
+ return e("div",{className:"space-y-5"},
+  T&&e("div",{className:"grid sm:grid-cols-2 lg:grid-cols-4 gap-2"},[["TEAM PRINCIPAL / MANAGER",T.tp],["CHASSIS",T.ch],["POWER UNIT",P.n+" ("+P.by+")"],["ENGINE SUPPLY",T.role]].map(([l,v])=>e("div",{key:l,className:"border border-white/10 px-3 py-2"},e("p",{className:"mono text-[10px] tracking-widest text-[#8A90A0]"},l),e("p",{className:"text-sm mt-1"},v)))),
+  e("p",{className:"mono text-[11px] tracking-widest text-[#E10600]"},"WHAT THE DRIVERS ARE DOING"),
+  mine.length?e("div",{className:"grid lg:grid-cols-2 gap-4"},mine.map(d=>{const last=d.recent[d.recent.length-1];return e("div",{key:d.driver_id,className:"border border-white/10 p-4",style:{borderTop:"3px solid "+tcol(d.constructor_id,d.constructor)}},
+    e("div",{className:"flex items-center gap-3 mb-3"},e("span",{className:"w-12 h-12 shrink-0 overflow-hidden"},e(Tile,{name:d.driver})),e("div",null,e("b",{className:"disp text-2xl leading-none block"},d.driver),e("span",{className:"mono text-xs text-[#8A90A0]"},(pts[d.driver_id]!=null?pts[d.driver_id]+" PTS · ":"")+"last race: P"+last.position+" at "+last.race_name))),
+    e(DriverDetail,{x:d,c:tcol(d.constructor_id,d.constructor),compact:true}))})):e("p",{className:"text-sm text-white/60"},"No driver data for this team yet."))}
+function Standings(){const[view,setView]=useState("drivers"),[sort,setSort]=useState("pts"),[open,setOpen]=useState(null),dv=view==="drivers";
+ const ss=useJson("/api/seasons"),season=ss.d&&ss.d[0],st=useJson(season?"/api/standings/"+season:null),cs=useJson(season?"/api/constructors/"+season:null),dr=useJson(season?"/api/drivers/"+season:null);
+ const sw=v=>{setView(v);setOpen(null)},drivers=dr.d||[],byId=Object.fromEntries(drivers.map(x=>[x.driver_id,x])),pts=Object.fromEntries((st.d||[]).map(x=>[x.driver_id,x.points]));
+ const rows=useMemo(()=>{const src=dv?st.d:cs.d;if(!src)return[];const r=src.map(x=>dv?{id:x.driver_id||x.driver,n:x.driver,cid:x.constructor_id,sub:x.constructor,pts:x.points,w:x.wins,c:tcol(x.constructor_id,x.constructor),x:byId[x.driver_id]}:
+   {id:x.constructor_id||x.constructor,n:x.constructor,cid:x.constructor_id,sub:drivers.filter(d=>d.constructor_id===x.constructor_id).map(d=>d.driver).join("  /  "),pts:x.points,w:x.wins,c:tcol(x.constructor_id,x.constructor)});
+  return r.sort((a,b)=>b[sort]-a[sort]||b.pts-a.pts)},[view,sort,st.d,cs.d,dr.d]);
+ if(ss.err||st.err||(ss.done&&!season))return e("div",{className:"panel p-6"},e("h3",{className:"disp text-2xl"},"Standings need your race data"),e("p",{className:"text-sm text-white/60 mt-2 max-w-xl"},"This page shows real championship tables, wins and form from your own API, and never invents numbers. Start the server and load data: "),e("pre",{className:"mono text-xs mt-3 text-white/80"},"python -m src.data\npython -m uvicorn app.main:app --reload"));
+ if(!st.d||!cs.d)return e("p",{className:"mono text-sm text-[#8A90A0]"},"LOADING STANDINGS...");
+ const G="grid-cols-[2.2rem_1fr_5.5rem_1.2rem] md:grid-cols-[3rem_1.3fr_1.7fr_7rem_1.2rem]",src=(dv?st.d:cs.d)[0]?.source||"";
+ return e("div",{className:"panel"},
+  e("div",{className:"flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10"},
+   e("div",{className:"relative flex border border-white/20",role:"tablist"},e("i",{className:"absolute inset-y-0 left-0 w-1/2 bg-[#E10600] transition-transform duration-300",style:{transform:dv?"none":"translateX(100%)",transitionTimingFunction:"cubic-bezier(.2,.8,.2,1)"}}),
+    [["drivers","Drivers"],["constructors","Constructors"]].map(([k,l])=>e("button",{key:k,role:"tab","aria-selected":view===k,onClick:()=>sw(k),className:"relative z-10 w-32 sm:w-52 py-2 mono text-xs tracking-wider uppercase"},l,e("span",{className:"hidden sm:inline"}," Championship")))),
+   e("div",{className:"flex items-center gap-2 mono text-[11px] text-[#8A90A0]"},"SORT",[["pts","Points"],["w","Wins"]].map(([k,l])=>e("button",{key:k,onClick:()=>setSort(k),className:"text-xs px-3 py-1.5 border border-white/20 transition-colors "+(sort===k?"bg-white text-black":"text-white hover:bg-white/10")},l)))),
+  e("div",{className:`grid ${G} gap-3 px-4 py-2 mono text-[10px] text-[#8A90A0] tracking-widest border-b border-white/10`},e("span",null,"POS"),e("span",null,dv?"DRIVER":"CONSTRUCTOR"),e("span",{className:"hidden md:block"},dv?"TEAM":"DRIVERS"),e("span",{className:"text-right"},"PTS"),e("span")),
+  e("div",{key:view,className:"tabin"},rows.map((r,idx)=>e("div",{key:r.id,className:"border-b border-white/10 last:border-0"},
+   e("button",{onClick:()=>setOpen(open===r.id?null:r.id),"aria-expanded":open===r.id,className:`row w-full grid ${G} items-center gap-3 px-4 py-3 text-left`},
+    e("span",{className:"mono text-lg font-extrabold "+(idx<3?"text-[#E10600]":"text-white/60")},String(idx+1).padStart(2,"0")),
+    e("span",{className:"flex items-center gap-3 min-w-0"},e("span",{className:"w-9 h-9 shrink-0 overflow-hidden",style:{clipPath:"polygon(0 0,100% 0,100% 68%,68% 100%,0 100%)"}},
+      dv?e(Tile,{name:r.n}):e("span",{className:"block w-full h-full",style:{background:r.c}})),e("span",{className:"disp text-xl truncate"},r.n)),
+    e("span",{className:"hidden md:block mono text-xs text-white/60 truncate"},r.sub),
+    e("span",{className:"mono text-right"},e("b",{className:"text-lg"},e(Count,{to:r.pts})),e("span",{className:"block text-[10px] text-[#8A90A0]"},r.w," WINS")),
+    e(Icon,{n:"chev",c:"transition-transform "+(open===r.id?"rotate-180 text-[#E10600]":"text-white/40")})),
+   open===r.id&&e("div",{className:"px-4 pb-5 pt-3 bg-black/30 tabin"},dv?e(DriverDetail,{x:r.x,c:r.c}):e(TeamDetail,{r,drivers,pts}))))),
+  e("p",{className:"px-4 py-2 mono text-[10px] text-[#8A90A0] border-t border-white/10"},"SEASON "+season+" · "+src.toUpperCase()+" · CLICK A ROW: "+(dv?"RACES WON + FORM":"MANAGER, ENGINE + WHAT EACH DRIVER IS DOING")))}
+
+const ORDER=["Norris","Piastri","Verstappen","Hadjar","Leclerc","Hamilton","Russell","Antonelli","Albon","Sainz","Alonso","Stroll","Lawson","Lindblad","Ocon","Bearman","Gasly","Colapinto","Hulkenberg","Bortoleto","Perez","Bottas"];
+const TMAX=Math.max(...TEAMS.map(t=>t[3][0][1]+t[3][1][1]));
+const mk=(k,g)=>{const d=DRV[k],t=TEAMS.find(x=>x[0]===d.team),s=(t[3][0][1]+t[3][1][1])/TMAX,p=clamp(.95*Math.exp(-.3*(g-1))*(.55+.6*s),.01,.95);
+ return{driver_id:k,driver:FULLN[k],constructor:d.team,grid:g,probability:+p.toFixed(4),features:{grid:g,quali_pos:g,drv_avg_finish_5:+(2+g*.55).toFixed(2),drv_podium_rate_10:+(p*.9).toFixed(2),team_avg_finish_10:+(3+g*.3).toFixed(2)}}};
+const SAMPLE=()=>({race:{race_name:"United States Grand Prix · Austin · 25 Oct 2026"},qualifying_available:true,predictions:ORDER.map((k,i)=>mk(k,i+1))});
+function NextRaceCircuit(){const[d,setD]=useState(null);useEffect(()=>{fetch("/api/race/next").then(r=>r.ok?r.json():Promise.reject()).then(setD).catch(()=>setD({status:"unavailable"}))},[]);if(!d)return null;const r=d.race,w=d.weather;return e("div",{className:"panel p-4 sm:p-6 mb-6"},e("p",{className:"mono text-[10px] tracking-widest text-[#E10600] mb-2"},"NEXT GRAND PRIX"),d.prediction_message?e("p",{className:"mono text-xs mb-3 "+(d.prediction_window_closed?"text-amber-400":"text-emerald-400")},d.prediction_message):null,r?e("div",{className:"grid md:grid-cols-2 gap-5 items-center"},e("div",null,e("h3",{className:"disp text-3xl sm:text-5xl"},r.race_name),e("p",{className:"mono text-xs text-white/60 mt-2"},[r.circuit_name,r.locality,r.country].filter(Boolean).join(" · ")),e("p",{className:"mono text-sm mt-3"},new Date(r.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})),d.circuit_image?e("a",{className:"block mt-4",href:d.circuit_image,target:"_blank",rel:"noreferrer"},e("img",{src:d.circuit_image,alt:r.circuit_name+" circuit layout",className:"w-full max-h-64 object-contain bg-black/30 border border-white/10",loading:"lazy"}),e("span",{className:"inline-block mt-2 text-xs text-[#E10600] underline"},"Open circuit layout ↗")):e("a",{className:"inline-block mt-3 text-xs text-[#E10600] underline",href:d.circuit_search_url||"#",target:"_blank",rel:"noreferrer"},"Find circuit layout ↗")),e("div",{className:"border border-white/10 p-4 bg-black/20"},e("p",{className:"mono text-[10px] tracking-widest text-white/50 mb-2"},"WEATHER FORECAST"),w&&w.temperature_max_c!=null?e("div",null,e("p",{className:"disp text-3xl"},w.temperature_min_c+"° — "+w.temperature_max_c+"°C"),e("p",{className:"mono text-xs text-white/60 mt-2"},"Rain chance: "+(w.precipitation_probability_max==null?"n/a":w.precipitation_probability_max+"%")+" · Wind: "+(w.wind_speed_max_kmh==null?"n/a":w.wind_speed_max_kmh+" km/h")),e("p",{className:"mono text-[10px] text-white/40 mt-2"},"Source: "+w.source)):e("p",{className:"text-sm text-white/60"},w&&w.message||"Forecast not available yet."))):e("p",{className:"text-sm text-white/60"},"Next-race schedule is temporarily unavailable."))}
+
+function NextRace(){const[data,setData]=useState(null),[src,setSrc]=useState(""),[grid,setGrid]=useState({}),[open,setOpen]=useState(null),[busy,setBusy]=useState(false);
+ const load=d=>{setData(d);setGrid(Object.fromEntries(d.predictions.map(p=>[p.driver_id,p.grid])))};
+ useEffect(()=>{fetch("/api/predictions/next").then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!d.predictions||!d.predictions.length)throw 0;load(d);setSrc("PUBLISHED SNAPSHOT")}).catch(()=>{setData({status:"unavailable",predictions:[],predicted_podium:[]});setSrc("PREDICTION UNAVAILABLE")})},[]);
+ if(!data)return e("p",{className:"mono text-sm text-[#8A90A0]"},"LOADING MODEL OUTPUT...");
+ if(!data.predictions||!data.predictions.length)return e("div",null,e(NextRaceCircuit),e("div",{className:"panel p-6"},e("h3",{className:"disp text-3xl"},"PREDICTION NOT AVAILABLE"),e("p",{className:"text-sm text-white/70 mt-3"},"The prediction model or historical race dataset is not ready. The dashboard will not substitute fabricated podium predictions."),e("p",{className:"mono text-xs text-white/40 mt-3"},"Setup: python -m src.data && python -m src.train && python -m src.predict")));
+ const recalc=async()=>{setBusy(true);const entries=Object.entries(grid).map(([driver_id,g])=>({driver_id,grid:clamp(Math.round(+g)||20,1,30)}));
+  try{if(src!=="LIVE API")throw 0;const r=await fetch("/api/predict/custom",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entries})});if(!r.ok)throw 0;const j=await r.json();setData(d=>({...d,predictions:j.predictions}))}
+  catch(_){setData(d=>({...d,predictions:entries.map(x=>mk(x.driver_id,x.grid)).sort((a,b)=>b.probability-a.probability)}))}
+  setTimeout(()=>setBusy(false),350)};
+ const P=data.predictions,top=P.slice(0,3),G="grid-cols-[2rem_1fr_4.5rem_4.5rem] md:grid-cols-[2.5rem_1.4fr_5rem_1.2fr]";
+ return e("div",{className:"space-y-6"},
+  e("div",{className:"flex flex-wrap items-end justify-between gap-3"},e("div",null,e("p",{className:"mono text-[11px] text-[#E10600] tracking-widest"},data.qualifying_available?"GRID · QUALIFYING":"GRID · ESTIMATED"),e("h3",{className:"disp text-4xl"},data.race?data.race.race_name:"No upcoming race")),
+   e("span",{className:"mono text-[11px] border border-white/20 px-3 py-1 flex items-center gap-2"},e("i",{className:"live w-1.5 h-1.5 rounded-full bg-[#E10600]"}),"SOURCE · ",src)),
+  e("div",{className:"grid grid-cols-3 gap-3 sm:gap-5 items-end"},[1,0,2].map(i=>{const p=top[i];if(!p)return null;
+   return e("div",{key:p.driver_id,className:"panel overflow-hidden transition-transform duration-200 hover:-translate-y-1 "+(i===0?"":"mt-8")},
+    e("div",{className:i===0?"aspect-[4/5]":"aspect-square"},e(Tile,{name:p.driver})),
+    e("div",{className:"p-3 sm:p-4"},e("p",{className:"mono text-xs text-[#E10600] font-extrabold"},"P"+(i+1)),e("b",{className:"disp text-lg sm:text-2xl block truncate leading-tight"},p.driver),
+     e("p",{className:"mono text-[10px] text-[#8A90A0] truncate"},p.constructor),e("p",{className:"mono font-extrabold text-2xl sm:text-3xl mt-2"},e(Count,{to:Math.round(p.probability*100)}),"%")))})),
+  e("div",{className:"panel"},
+   e("div",{className:"flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10"},e("p",{className:"mono text-[11px] text-[#8A90A0] tracking-wider"},"GRID RECALCULATION REQUIRES THE FASTAPI SERVER"),
+    e("div",{className:"flex gap-2"},
+     e("button",{onClick:()=>setGrid(Object.fromEntries(P.map(p=>[p.driver_id,p.grid]))),className:"mono text-xs px-4 py-2 border border-white/20 hover:bg-white/10 transition-colors"},"Reset"),
+     e("button",{disabled:true,title:"Grid recalculation requires the FastAPI server",onClick:recalc,className:"sweep bg-[#E10600] mono text-xs px-5 py-2 font-extrabold"},e("span",{className:"flex items-center gap-2"},e(Icon,{n:"zap",s:13,c:busy?"live":""}),busy?"RUNNING...":"RECALCULATE")))),
+   P.map((p,i)=>e("div",{key:p.driver_id,className:"border-b border-white/10 last:border-0"},
+    e("div",{className:`row grid ${G} items-center gap-3 px-4 py-2.5`},
+     e("span",{className:"mono font-extrabold "+(i<3?"text-[#E10600]":"text-white/60")},i+1),
+     e("button",{className:"flex items-center gap-3 text-left min-w-0",onClick:()=>setOpen(open===p.driver_id?null:p.driver_id),"aria-expanded":open===p.driver_id},e("span",{className:"w-8 h-8 shrink-0 overflow-hidden"},e(Tile,{name:p.driver})),
+      e("span",{className:"min-w-0"},e("b",{className:"disp text-lg block truncate leading-tight"},p.driver),e("span",{className:"mono text-[10px] text-[#8A90A0]"},p.constructor))),
+     e("input",{type:"number",disabled:true,min:1,max:30,value:grid[p.driver_id]??p.grid,onChange:ev=>setGrid(g=>({...g,[p.driver_id]:ev.target.value})),"aria-label":"Grid slot for "+p.driver,className:"mono bg-[#0B0C10] border border-white/20 w-16 px-2 py-1 text-sm outline-none focus:border-[#E10600]"}),
+     e("div",{className:"flex items-center gap-2"},e("span",{className:"mono text-sm w-12 text-right"},(p.probability*100).toFixed(1)+"%"),
+      e("div",{className:"hidden md:block flex-1 h-1.5 bg-white/10"},e("div",{className:"h-full bg-[#E10600]",style:{width:p.probability*100+"%",transition:"width .6s cubic-bezier(.2,.8,.2,1)"}})))),
+    open===p.driver_id&&e("div",{className:"px-4 pb-3 bg-black/30"},Object.entries(p.features||{}).map(([k,v])=>e("span",{key:k,className:"mono text-[11px] border border-white/10 px-2 py-1 m-1 inline-block"},k+": ",e("b",null,v==null?"n/a":v)))))),
+   e("p",{className:"px-4 py-2 mono text-[10px] text-[#8A90A0] border-t border-white/10"},"CLICK A DRIVER FOR MODEL INPUTS · INSIDE THE PROJECT THIS TAB READS /api/predictions/next AND POSTS TO /api/predict/custom")))}
+
+const ACTUAL_LAST=[["Max Verstappen","Red Bull","Winner"],["Charles Leclerc","Ferrari","+7.3s"],["Kimi Antonelli","Mercedes","+24.5s"],["Lando Norris","McLaren","+40.5s"],["Oscar Piastri","McLaren","+49.6s"],["Lewis Hamilton","Ferrari","+53.1s"],["Liam Lawson","Racing Bulls","+81.6s"]].map(([driver,constructor,gap],i)=>({position:i+1,driver,constructor,gap}));
+const CUT="polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)",GOOD="#22C55E",BAD="#F87171";
+const PRow=({pos,name,sub,right,tag,good})=>e("div",{className:"flex items-center gap-3 px-4 py-3 border-b border-white/10 last:border-0 tabin"},e("span",{className:"mono font-extrabold text-[#E10600] w-8"},pos),e("span",{className:"w-10 h-10 shrink-0 overflow-hidden"},e(Tile,{name})),
+ e("span",{className:"min-w-0 flex-1"},e("b",{className:"disp text-lg block truncate leading-tight"},name),e("span",{className:"mono text-[10px] text-[#8A90A0]"},sub)),
+ e("span",{className:"text-right mono"},e("b",{className:"text-sm block"},right),e("span",{className:"text-[10px] font-extrabold",style:{color:good?GOOD:BAD}},tag)));
+function LastRace(){const[d,setD]=useState(null);
+ useEffect(()=>{fetch("/api/predictions/last").then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.actual||!j.actual.length||!j.predictions||!j.predictions.length)throw 0;setD({race:j.race,actual:j.actual,pred:j.predictions,src:"PUBLISHED SNAPSHOT · BACKTEST"})})
+  .catch(()=>setD({race:{race_name:"Singapore Grand Prix",date:"2026-10-11"},actual:ACTUAL_LAST,pred:SAMPLE().predictions,src:"REAL RESULT · SAMPLE PREDICTION"}))},[]);
+ if(!d)return e("p",{className:"mono text-sm text-[#8A90A0]"},"LOADING...");
+ const A=d.actual,P=d.pred,rk=n=>P.findIndex(p=>key(p.driver)===key(n))+1,aTop=A.slice(0,3).map(a=>key(a.driver)),
+  hits=P.slice(0,3).filter(p=>aTop.includes(key(p.driver))).length,win=key(P[0].driver)===key(A[0].driver),wc=(DRV[key(A[0].driver)]||{c:R}).c,H="px-4 py-3 border-b border-white/10 mono text-[11px] tracking-widest text-[#8A90A0]";
+ return e("div",{className:"space-y-6"},
+  e("div",{className:"flex flex-wrap items-end justify-between gap-3"},e("div",null,e("p",{className:"mono text-[11px] text-[#E10600] tracking-widest"},"LAST RACE · REPORT CARD"),e("h3",{className:"disp text-4xl"},d.race.race_name),d.race.date&&e("p",{className:"mono text-xs text-[#8A90A0] mt-1"},d.race.date)),
+   e("span",{className:"mono text-[11px] border border-white/20 px-3 py-1"},"SOURCE · "+d.src)),
+  e("div",{className:"panel grid md:grid-cols-12 overflow-hidden"},
+   e("div",{className:"md:col-span-7 flex items-center gap-5 p-5 border-l-[6px]",style:{borderColor:wc}},e("div",{className:"w-24 h-24 shrink-0 overflow-hidden",style:{clipPath:CUT}},e(Tile,{name:A[0].driver})),
+    e("div",null,e("p",{className:"mono text-[11px] tracking-widest text-[#E10600] flex items-center gap-1"},e(Icon,{n:"flag",s:12}),"RACE WINNER"),e("h4",{className:"disp text-4xl sm:text-5xl leading-none"},A[0].driver),e("p",{className:"mono text-xs text-white/70 mt-1"},A[0].constructor))),
+   e("div",{className:"md:col-span-5 p-5 border-t md:border-t-0 md:border-l border-white/10 flex flex-col justify-center gap-2"},
+    e("p",{className:"mono text-[11px] tracking-widest text-[#8A90A0]"},"MODEL PICKED TO WIN"),e("p",{className:"disp text-3xl leading-none"},P[0].driver),
+    e("p",{className:"mono text-xs font-extrabold tabin",style:{color:win?GOOD:BAD}},win?"✓ WINNER CORRECT":"✗ WINNER MISSED"),e("p",{className:"mono text-sm"},"Podium hits ",e("b",{className:"text-xl"},hits+"/3")))),
+  e("div",{className:"grid md:grid-cols-2 gap-4"},
+   e("div",{className:"panel"},e("p",{className:H},"MODEL PREDICTED PODIUM"),P.slice(0,3).map((p,i)=>{const a=A.find(x=>key(x.driver)===key(p.driver)),ok=a&&a.position<=3;return e(PRow,{key:p.driver,pos:"P"+(i+1),name:p.driver,sub:p.constructor,right:Math.round(p.probability*100)+"%",good:ok,tag:ok?"✓ FINISHED P"+a.position:a?"✗ FINISHED P"+a.position:"✗ OUTSIDE TOP "+A.length})})),
+   e("div",{className:"panel"},e("p",{className:H},"ACTUAL PODIUM"),A.slice(0,3).map(a=>{const r=rk(a.driver);return e(PRow,{key:a.driver,pos:"P"+a.position,name:a.driver,sub:a.constructor,right:a.gap||a.status||"",good:r>0&&r<=3,tag:r>0&&r<=3?"✓ PREDICTED P"+r:r?"PREDICTED P"+r:"NOT PREDICTED"})}))),
+  e("div",{className:"panel"},e("p",{className:H},"FINISH VS PREDICTED RANK"),A.map(a=>{const r=rk(a.driver),df=r?r-a.position:0;return e("div",{key:a.driver,className:"grid grid-cols-[2.5rem_1fr_5rem_7rem] items-center gap-3 px-4 py-2 border-b border-white/10 last:border-0 mono text-xs"},
+    e("b",{className:"text-[#E10600]"},"P"+a.position),e("span",{className:"truncate"},a.driver),e("span",{className:"text-[#8A90A0]"},r?"pred P"+r:"pred --"),
+    e("span",{className:"font-extrabold text-right",style:{color:!r?"var(--muted)":df===0?GOOD:df>0?GOOD:BAD}},!r?"NOT RANKED":df===0?"EXACT":(df>0?"▲ BEAT BY ":"▼ BELOW BY ")+Math.abs(df)))})),
+  e("p",{className:"mono text-[10px] text-[#8A90A0]"},"ACTUAL RESULT: SNAPSHOT FROM FORMULA1.COM / THE-RACE.COM, 11 OCT 2026. PREDICTIONS ARE SAMPLE OUTPUT UNLESS /api/predictions/last IS REACHABLE (YOUR FASTAPI BACKTEST)."))}
+function Predictor(){const[m,setM]=useState("next");
+ return e("div",{className:"space-y-6"},
+  e("div",{className:"relative inline-flex border border-white/20",role:"tablist"},e("i",{className:"absolute inset-y-0 left-0 w-1/2 bg-[#E10600] transition-transform duration-300",style:{transform:m==="next"?"none":"translateX(100%)",transitionTimingFunction:"cubic-bezier(.2,.8,.2,1)"}}),
+   [["next","Next race"],["last","Last race"]].map(([k,l])=>e("button",{key:k,role:"tab","aria-selected":m===k,onClick:()=>setM(k),className:"relative z-10 w-36 sm:w-48 py-2 mono text-xs tracking-wider uppercase"},l))),
+  e("div",{key:m,className:"tabin"},m==="next"?e(NextRace):e(LastRace)))}
+
+const TSHORT={mclaren:"McLaren",ferrari:"Ferrari",redbull:"Red Bull",mercedes:"Mercedes",williams:"Williams",astonmartin:"Aston Martin",racingbulls:"Racing Bulls",haas:"Haas",alpine:"Alpine",audi:"Audi",cadillac:"Cadillac"};
+const CARFILE={redbull:"red-bull",astonmartin:"aston-martin",racingbulls:"racing-bulls"};
+/* Stylised 3D F1 car (front = +X). Not official CAD: shapes are simplified. */
+function buildCar(T,col,acc){const g=new T.Group(),M=(c,m,r)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r}),
+ B=(w,h,d,x,y,z,mat)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m);return m},
+ body=M(col,.35,.4),dark=M(0x111318,.2,.7),am=M(acc,.3,.5),tyre=M(0x0c0c0e,0,.9),rim=M(0x9aa0ad,.8,.3);
+ B(4.4,.07,1.5,0,.14,0,dark);B(2.2,.42,.62,.1,.42,0,body);
+ const nose=new T.Mesh(new T.CylinderGeometry(.1,.3,2,20),body);nose.rotation.z=-Math.PI/2;nose.position.set(2,.34,0);g.add(nose);
+ [-1,1].forEach(s=>{B(1.6,.4,.5,-.4,.36,s*.64,body);B(1.2,.04,.5,-.2,.58,s*.64,am);B(.6,.2,.04,3,.2,s*1.05,am);B(.6,.55,.04,-2.3,.75,s*.82,dark)});
+ B(1.5,.42,.4,-1.15,.62,0,body);B(1,.5,.05,-1.3,.7,0,am);B(.55,.05,2.1,3,.12,0,dark);B(.5,.03,2,3.05,.18,0,body);
+ B(.5,.05,1.6,-2.3,.98,0,body);B(.4,.04,1.6,-2.35,.86,0,am);B(.08,.55,.1,-2.15,.72,0,dark);B(.8,.12,1.2,-2,.14,0,dark);
+ const hel=new T.Mesh(new T.SphereGeometry(.14,16,16),am);hel.position.set(.3,.72,0);g.add(hel);
+ const halo=new T.Mesh(new T.TorusGeometry(.26,.025,8,20,Math.PI),dark);halo.rotation.y=Math.PI/2;halo.position.set(.35,.7,0);g.add(halo);
+ const W=(x,z,r,w)=>{const t=new T.Mesh(new T.CylinderGeometry(r,r,w,28),tyre);t.rotation.x=Math.PI/2;t.position.set(x,r,z);g.add(t);const h=new T.Mesh(new T.CylinderGeometry(r*.62,r*.62,w+.02,20),rim);h.rotation.x=Math.PI/2;h.position.copy(t.position);g.add(h)};
+ [-1,1].forEach(s=>{W(1.85,s*.98,.33,.34);W(-1.65,s,.36,.45);B(.05,.05,.5,1.85,.3,s*.7,dark);B(.05,.05,.5,-1.65,.3,s*.72,dark)});
+ return g}
+function CarViewer({k,T}){const[mode,setMode]=useState(SKFB[k]?"real":"3d"),[auto,setAuto]=useState(true),box=useRef(),ctl=useRef({}),autoRef=useRef(true);autoRef.current=auto;
+ useEffect(()=>{if(mode!=="3d")return undefined;const THREE=window.THREE,el=box.current;if(!THREE||!el)return undefined;
+  let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(_){el.textContent="WebGL is not available in this browser.";return undefined}
+  const W=()=>el.clientWidth||600,H=()=>el.clientHeight||375;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W(),H());el.appendChild(renderer.domElement);renderer.domElement.style.display="block";
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,W()/H(),.1,100);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x20222c,.95));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,8,6);scene.add(dl);
+  const pad=new THREE.Mesh(new THREE.CircleGeometry(4.4,64),new THREE.MeshBasicMaterial({color:0x14171f}));pad.rotation.x=-Math.PI/2;scene.add(pad);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(4.4,4.5,64),new THREE.MeshBasicMaterial({color:0xE10600,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.01;scene.add(ring);
+  const car=buildCar(THREE,T.c,T.a);scene.add(car);
+  let ry=-.7,rx=.05,ty=null,drag=false,lx=0,ly=0,idle=0,dist=11.5,raf;
+  const place=()=>{const a=.12+rx;cam.position.set(0,Math.sin(a)*dist+.4,Math.cos(a)*dist);cam.lookAt(0,.45,0)};place();
+  const down=ev=>{drag=true;lx=ev.clientX;ly=ev.clientY;ty=null;try{el.setPointerCapture(ev.pointerId)}catch(_){}el.style.cursor="grabbing"};
+  const move=ev=>{if(!drag)return;ry+=(ev.clientX-lx)*.01;rx=Math.max(-.1,Math.min(.6,rx+(ev.clientY-ly)*.004));lx=ev.clientX;ly=ev.clientY;idle=0;place()};
+  const up=()=>{drag=false;el.style.cursor="grab"};
+  const wheel=ev=>{ev.preventDefault();dist=Math.max(7,Math.min(16,dist+ev.deltaY*.006));place()};
+  el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);window.addEventListener("pointerup",up);el.addEventListener("wheel",wheel,{passive:false});
+  ctl.current.view=a=>{ty=ry+((((a-ry+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI);idle=0};
+  const tick=()=>{idle++;if(ty!==null){ry+=(ty-ry)*.12;if(Math.abs(ty-ry)<.003)ty=null}else if(!drag&&idle>90&&autoRef.current)ry+=.007;car.rotation.y=ry;renderer.render(scene,cam);raf=requestAnimationFrame(tick)};tick();
+  const ro=new ResizeObserver(()=>{renderer.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix()});ro.observe(el);
+  return()=>{cancelAnimationFrame(raf);ro.disconnect();el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);el.removeEventListener("wheel",wheel);renderer.dispose();if(renderer.domElement.parentNode===el)el.removeChild(renderer.domElement)}},[mode,k]);
+ const f=CARFILE[k]||k,srcs=[`./img/cars/${f}.jpg`,`./img/cars/${f}.svg`].concat(k==="audi"?["./img/cars/kick-sauber.svg"]:[]);
+ return e("div",null,
+  e("div",{className:"flex flex-wrap items-center gap-2 p-2"},
+   e("div",{className:"flex border border-white/20"},(SKFB[k]?[["real","REAL MODEL"]]:[]).concat([["3d","STYLISED 3D"],["photo","PHOTO"]]).map(([m,l])=>e("button",{key:m,onClick:()=>setMode(m),"aria-pressed":mode===m,className:"mono text-[11px] px-3 py-1.5 transition-colors "+(mode===m?"bg-[#E10600]":"hover:bg-white/10")},l))),
+   mode==="3d"&&[["Side",0],["Front",-Math.PI/2],["Rear",Math.PI/2],["3/4",-Math.PI/4]].map(([l,a])=>e("button",{key:l,onClick:()=>ctl.current.view&&ctl.current.view(a),className:"mono text-[11px] px-3 py-1.5 border border-white/20 hover:bg-white/10 transition-colors"},l)),
+   mode==="3d"&&e("button",{onClick:()=>setAuto(!auto),"aria-pressed":auto,className:"mono text-[11px] px-3 py-1.5 border border-white/20 hover:bg-white/10 ml-auto"},auto?"AUTO-ROTATE: ON":"AUTO-ROTATE: OFF")),
+  mode==="real"?e(RealModel,{k,T}):mode==="3d"?(typeof window.THREE==="undefined"?e("p",{className:"p-6 text-sm text-white/60"},"The 3D engine could not load (check your internet connection)."):
+    e("div",{ref:box,className:"w-full aspect-[16/10] cursor-grab touch-none select-none bg-[#0f1117]"})):
+   e("div",{className:"w-full aspect-[16/10] bg-[#0f1117]"},e(Pic,{srcs,alt:T.n+" car",cls:"object-center"},e("div",{className:"h-full grid place-items-center text-center px-6"},e("div",null,e("div",{className:"w-2/3 mx-auto"},e(CarArt,{c:T.c,no:T.dr[0][1]})),e("p",{className:"mono text-[11px] text-[#8A90A0] mt-3"},"NO REAL PHOTO YET · RUN python scripts/fetch_photos.py"))))),
+  e("p",{className:"px-2 pt-2 mono text-[10px] text-[#8A90A0]"},mode==="real"?"USE THE SKETCHFAB VIEWER: DRAG TO ROTATE, SCROLL TO ZOOM":mode==="3d"?"DRAG TO ROTATE · SCROLL TO ZOOM · STYLISED MODEL, NOT OFFICIAL CAD":"REAL PHOTOS CANNOT BE ROTATED; THE 3D MODEL IS A SEPARATE ILLUSTRATION"))}
+function Garage(){const[k,setK]=useState("mclaren"),vref=useRef(),T=TINFO[k],P=PU[T.pu];
+ const Row=([l,v])=>e("div",{key:l,className:"py-2 border-b border-white/10 last:border-0"},e("p",{className:"mono text-[10px] tracking-widest text-[#8A90A0]"},l),e("p",{className:"text-sm mt-0.5"},v));
+ return e("div",{className:"space-y-6"},
+  e("div",{className:"grid sm:grid-cols-2 xl:grid-cols-3 gap-4"},TORDER.map(x=>e(TeamCard,{key:x,tk:x,active:x===k,onPick:()=>{setK(x);setTimeout(()=>{if(vref.current)vref.current.scrollIntoView({behavior:"smooth",block:"start"})},60)}}))),
+  e("div",{ref:vref,className:"grid lg:grid-cols-12 gap-4"},
+   e("div",{className:"panel lg:col-span-7 p-3"},e(CarViewer,{key:k,k,T})),
+   e("div",{key:k,className:"panel lg:col-span-5 p-5 tabin"},
+    e("h3",{className:"disp text-3xl leading-none mb-2",style:{color:T.c}},T.n),
+    [["TEAM PRINCIPAL / MANAGER",T.tp],["CHASSIS",T.ch],["POWER UNIT (ENGINE CODE)",P.n],["ENGINE BUILT BY",P.by+" · "+P.at],["ENGINE SUPPLY",T.role+" · this unit also powers: "+P.teams]].map(Row),
+    T.note&&e("p",{className:"mono text-[10px] text-[#8A90A0] mt-2"},"NOTE: "+T.note),
+    e("p",{className:"mono text-[11px] tracking-widest text-[#E10600] mt-4 mb-2"},"DRIVERS"),
+    e("div",{className:"grid grid-cols-2 gap-3"},T.dr.map(([nm,no])=>e("div",{key:nm,className:"transition-transform duration-200 hover:-translate-y-1"},e("div",{className:"aspect-square"},e(Tile,{name:nm})),e("p",{className:"disp text-lg mt-2 leading-tight"},nm),e("p",{className:"mono text-[10px] text-[#8A90A0]"},"#"+no)))))),
+  e("div",{className:"panel"},e("p",{className:"px-4 py-3 border-b border-white/10 mono text-[11px] tracking-widest text-[#8A90A0]"},"2026 POWER UNITS · 1.6 L V6 TURBO HYBRID · NO MGU-H · MGU-K 350 KW · ABOUT 1,000 HP · FULLY SUSTAINABLE FUEL"),
+   e("div",{className:"overflow-x-auto"},e("table",{className:"w-full mono text-xs"},e("thead",null,e("tr",{className:"text-left text-[#8A90A0]"},["ENGINE CODE","BUILT BY","BASED IN","POWERS"].map(h=>e("th",{key:h,className:"px-4 py-2 font-normal tracking-widest text-[10px]"},h)))),
+    e("tbody",null,Object.values(PU).map(p=>e("tr",{key:p.n,className:"border-t border-white/10"},e("td",{className:"px-4 py-3 font-extrabold"},p.n),e("td",{className:"px-4 py-3"},p.by),e("td",{className:"px-4 py-3"},p.at),e("td",{className:"px-4 py-3"},p.teams))))))),
+  e("p",{className:"mono text-[10px] text-[#8A90A0]"},"SOURCES: WIKIPEDIA (2026 F1 SEASON + TEAM PAGES), FORMULA1.COM, MOTORSPORT.COM, THE RACE · CHECKED 15 OCT 2026 · STAFF CHANGES OFTEN"))}
+
+const D="M120,60 L330,60 C380,60 400,90 380,120 L340,170 C320,200 350,230 390,230 L520,230 C570,230 590,190 560,160 L520,120 C500,90 530,50 580,60 L680,80 C730,90 740,150 700,190 L640,280 C610,330 540,340 480,320 L300,270 C230,250 200,300 150,290 C80,280 60,220 80,170 C95,130 70,70 120,60 Z";
+const CORN=[["Copse",.07,"T1",296,7,"Flat-out commitment corner"],["Maggotts",.17,"T2",281,7,"Fast left flick"],["Becketts",.27,"T3",240,6,"Direction-change sequence"],["Chapel",.35,"T4",262,7,"Fast kink onto the straight"],["Stowe",.56,"T5",205,5,"Heavy braking, late apex"],["Vale",.66,"T6",118,3,"Slow chicane"],["Club",.76,"T7",96,2,"Tight right-hander"],["Luffield",.9,"T8",84,2,"Long slow-speed left"]];
+const DRS=[["DRS Zone 1 · Hangar Straight",.38,.52,"~1.1 km · +12 km/h"],["DRS Zone 2 · Wellington Straight",.83,.97,"~0.9 km · +10 km/h"]];
+function Circuit({k,setK}){const path=useRef(),cars=useRef([]),kr=useRef(k);kr.current=k;const [pts,setP]=useState([]),[sf,setSf]=useState(null),[hv,setHv]=useState(null);
+ useEffect(()=>{const P=path.current,L=P.getTotalLength();setP(CORN.map(c=>P.getPointAtLength(c[1]*L)));setSf(P.getPointAtLength(0));let f;
+  const tick=()=>{GRID.forEach((g,i)=>{const el=cars.current[i];if(!el)return;const p=(((clk()-CFG[g].off*LAP)%LAP)+LAP)%LAP/LAP,q=P.getPointAtLength(p*L),q2=P.getPointAtLength((p*L+3)%L),a=Math.atan2(q2.y-q.y,q2.x-q.x)*57.296;el.setAttribute("transform",`translate(${q.x} ${q.y})`);el.firstChild.setAttribute("transform",`rotate(${a}) scale(${g===kr.current?1.7:1})`)});f=requestAnimationFrame(tick)};tick();return()=>cancelAnimationFrame(f)},[]);
+ const c=hv&&hv[0]==="c"?CORN[hv[1]]:null,z=hv&&hv[0]==="d"?DRS[hv[1]]:null,off=()=>setHv(null);
+ return e("div",{className:"grid lg:grid-cols-12 gap-4"},
+  e("div",{className:"panel lg:col-span-8 p-3 sm:p-5"},e("svg",{viewBox:"0 0 800 380",className:"w-full h-auto"},
+   e("path",{ref:path,d:D,fill:"none",stroke:"#1B1E27",strokeWidth:28,strokeLinejoin:"round"}),e("path",{d:D,fill:"none",stroke:"#3A4052",strokeWidth:1.5,strokeDasharray:"3 9"}),
+   DRS.map((x,i)=>{const on=hv&&hv[0]==="d"&&hv[1]===i;return e("path",{key:i,d:D,pathLength:1,fill:"none",stroke:R,strokeWidth:on?14:9,strokeDasharray:`${x[2]-x[1]} ${1-(x[2]-x[1])}`,strokeDashoffset:-x[1],opacity:on?1:.55,style:{cursor:"pointer",transition:"all .2s",filter:on?"drop-shadow(0 0 6px "+R+")":"none"},tabIndex:0,"aria-label":x[0],onMouseEnter:()=>setHv(["d",i]),onMouseLeave:off,onFocus:()=>setHv(["d",i]),onBlur:off})}),
+   sf&&e("g",null,e("rect",{x:sf.x-2,y:sf.y-18,width:4,height:36,fill:"#fff"}),e("text",{x:sf.x+8,y:sf.y-22,fontSize:11,className:"mono svg-ink"},"S/F")),
+   pts.map((p,i)=>{const on=hv&&hv[0]==="c"&&hv[1]===i;return e("g",{key:i,tabIndex:0,"aria-label":CORN[i][0],style:{cursor:"pointer"},onMouseEnter:()=>setHv(["c",i]),onMouseLeave:off,onFocus:()=>setHv(["c",i]),onBlur:off},
+    on&&e("circle",{cx:p.x,cy:p.y,fill:"none",stroke:R,strokeWidth:2,className:"ping"}),e("circle",{cx:p.x,cy:p.y,r:on?9:7,fill:on?R:"#0B0C10",stroke:on?"#fff":R,strokeWidth:2,style:{transition:"all .15s"}}),
+    e("text",{x:p.x,y:p.y+3.5,textAnchor:"middle",fontSize:9,fill:"#fff",className:"mono",fontWeight:800,pointerEvents:"none"},i+1))}),
+   GRID.map((g,i)=>{const c=DRV[g],sel=g===k;return e("g",{key:g,ref:el=>{cars.current[i]=el},style:{cursor:"pointer"},onClick:()=>setK(g),role:"button","aria-label":FULLN[g]+" · "+c.team},
+    e("g",null,e("polygon",{points:"-12,-4 8,-3 14,0 8,3 -12,4",fill:c.c,stroke:sel?"#fff":"#0B0C10",strokeWidth:1.3}),e("rect",{x:-15,y:-6,width:3,height:12,fill:"#111"}),e("rect",{x:12,y:-6,width:2.5,height:12,fill:"#111"}),e("circle",{r:1.8,fill:"#fff"})),
+    e("text",{y:-14,textAnchor:"middle",fontSize:sel?11:8,className:"mono "+(sel?"svg-ink":"svg-muted"),fontWeight:800,style:{pointerEvents:"none"}},g.slice(0,3).toUpperCase()),e("circle",{r:15,fill:"transparent"}))}))),
+  e("div",{className:"panel lg:col-span-4 p-5 flex flex-col justify-between min-h-[220px]"},
+   e("div",null,e("p",{className:"mono text-[11px] text-[#8A90A0] tracking-widest mb-3"},"SECTOR INTEL"),
+    c?e("div",{key:c[0],className:"rv in"},e("p",{className:"mono text-[#E10600] text-xs"},c[2]),e("h3",{className:"disp text-4xl"},c[0]),e("p",{className:"text-white/70 text-sm mt-1"},c[5]),
+      e("div",{className:"grid grid-cols-2 gap-3 mt-5 mono"},e("div",{className:"border border-white/10 p-3"},e("p",{className:"text-[10px] text-[#8A90A0]"},"APEX KM/H"),e("b",{className:"text-2xl"},c[3])),e("div",{className:"border border-white/10 p-3"},e("p",{className:"text-[10px] text-[#8A90A0]"},"GEAR"),e("b",{className:"text-2xl"},c[4])))):
+    z?e("div",{key:z[0],className:"rv in"},e("p",{className:"mono text-[#E10600] text-xs flex items-center gap-1"},e(Icon,{n:"zap",s:12}),"DRS ACTIVE"),e("h3",{className:"disp text-3xl"},z[0]),e("p",{className:"mono text-sm mt-3 text-white/80"},z[3])):
+    e("div",null,e("p",{className:"text-white/60 text-sm"},"Hover a corner or a red DRS zone to inspect it. Tap any car to load its telemetry."),e("div",{key:k,className:"tabin mt-4 border-l-4 pl-3",style:{borderColor:DRV[k].c}},e("p",{className:"mono text-[10px] text-[#8A90A0]"},"SELECTED CAR"),e("b",{className:"disp text-2xl"},FULLN[k]),e("p",{className:"mono text-xs text-white/70"},DRV[k].team+" · #"+DRV[k].no)))),
+   e("p",{className:"mono text-[10px] text-[#8A90A0] mt-4"},"STYLISED LAYOUT · NOT TO SCALE · ILLUSTRATIVE DATA")))}
+
+function StartLights(){const[s,setS]=useState(0);
+ useEffect(()=>{const id=setInterval(()=>setS(x=>(x+1)%12),700);return()=>clearInterval(id)},[]);
+ const lit=s<=5?s:0,go=s>=6&&s<=8;
+ return e("button",{onClick:()=>setS(0),className:"panel w-full p-5 text-left","aria-label":"Replay race start"},
+  e("p",{className:"mono text-[11px] tracking-widest text-[#8A90A0] mb-3"},"RACE START · TAP TO REPLAY"),
+  e("div",{className:"flex justify-between gap-2"},[0,1,2,3,4].map(i=>e("i",{key:i,className:"block flex-1 aspect-square rounded-full transition-all duration-150",style:{background:i<lit?R:"#1B1E27",boxShadow:i<lit?"0 0 22px "+R:"none",transform:i<lit?"scale(1.08)":"scale(1)"}}))),
+  e("p",{className:"disp text-2xl mt-4 "+(go?"text-white":"text-[#8A90A0]")},go?"Lights out — away we go":s<6?"Stand by":"Reset"))}
+function Lane(){const cars=[["#FF8000","1","NORRIS · MCLAREN",9,0],["#E8002D","16","LECLERC · FERRARI",11,-3.6],["#3671C6","3","VERSTAPPEN · RED BULL",8,-6],["#27F4D2","63","RUSSELL · MERCEDES",12,-8.8]];
+ return e("div",{className:"run relative h-32 overflow-hidden border-t border-white/10"},e("div",{className:"road absolute bottom-3 inset-x-0 h-[3px]"}),
+  cars.map(([c,no,lab,d,dl],i)=>e("div",{key:i,className:"drive absolute bottom-4 w-44 sm:w-56",style:{"--d":d+"s","--dl":dl+"s"}},e("p",{className:"mono text-[9px] tracking-widest text-white/70 mb-1 whitespace-nowrap"},lab),e(CarArt,{c,no}))))}
+function Live(){return e("div",{className:"space-y-6"},e(Head,{no:"01",t:"Next Grand Prix",sub:"OFFICIAL SCHEDULE · CIRCUIT INFORMATION · WEATHER WHEN AVAILABLE"}),e(NextRaceCircuit),e("div",{className:"panel p-5"},e("h3",{className:"disp text-2xl"},"NO SIMULATED TELEMETRY"),e("p",{className:"text-sm text-white/60 mt-2"},"This dashboard does not generate fake car positions, speed, tyre, sector or track-weather readings. Predictions and forecast data are shown only when sources are available.")))}
+
+/* ---------- F1-style card helpers (own CSS, no F1 artwork) ---------- */
+const hx=h=>{h=h.replace("#","");return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const mixc=(a,b,t)=>"#"+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+const grad=c=>`linear-gradient(135deg,${mixc(c,"#000000",.55)} 0%,${c} 100%)`;
+const DOTS={backgroundImage:"radial-gradient(rgba(255,255,255,.22) 1.1px,transparent 1.5px)",backgroundSize:"7px 7px",WebkitMaskImage:"linear-gradient(to left,#000,transparent 80%)",maskImage:"linear-gradient(to left,#000,transparent 80%)"};
+const flag=cc=>cc?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):"";
+const NAT={norris:"GB",piastri:"AU",verstappen:"NL",hadjar:"FR",leclerc:"MC",hamilton:"GB",russell:"GB",antonelli:"IT",albon:"TH",sainz:"ES",alonso:"ES",stroll:"CA",lawson:"NZ",lindblad:"GB",ocon:"FR",bearman:"GB",gasly:"FR",colapinto:"AR",hulkenberg:"DE",bortoleto:"BR",perez:"MX",bottas:"FI"};
+const NATN={GB:"United Kingdom",AU:"Australia",NL:"Netherlands",FR:"France",MC:"Monaco",IT:"Italy",TH:"Thailand",ES:"Spain",CA:"Canada",NZ:"New Zealand",AR:"Argentina",DE:"Germany",BR:"Brazil",MX:"Mexico",FI:"Finland"};
+const TORDER=["mercedes","ferrari","mclaren","redbull","racingbulls","alpine","haas","audi","williams","cadillac","astonmartin"];
+const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],CN={USA:"United States",UK:"Great Britain",UAE:"Abu Dhabi"};
+const rng=ds=>{const end=new Date(ds+"T00:00:00Z"),st=new Date(end.getTime()-2*864e5),f=d=>String(d.getUTCDate()).padStart(2,"0");return st.getUTCMonth()===end.getUTCMonth()?f(st)+" – "+f(end)+" "+MON[end.getUTCMonth()]:f(st)+" "+MON[st.getUTCMonth()]+" – "+f(end)+" "+MON[end.getUTCMonth()]};
+/* Real 3D models: official Sketchfab embed only (no downloads). Author: Excalibur. Licences differ: check each model page. */
+const SKFB={ferrari:{id:"9d375a5bb71e4439b2637cc5e1dd9930",t:"F1 2026 Ferrari SF-26",y:2026},audi:{id:"f24a170515b6453a93feecbeec75f27a",t:"F1 2026 Audi R26 (Launch version)",y:2026},
+ williams:{id:"0bdb3e2a1c244e0bb4851abd3ff7e492",t:"F1 2025 Williams Racing FW47",y:2025},alpine:{id:"136c818e41bf475595034b487d659c64",t:"F1 2025 BWT Alpine A525",y:2025},
+ redbull:{id:"a55641f7cf924d598c59bfb24a12a87c",t:"F1 2023 Red Bull Racing RB19",y:2023},mercedes:{id:"b8c8db0f800f43eda7e2be07c8d7acbe",t:"F1 2023 Mercedes W14",y:2023},
+ mclaren:{id:"4082a4cb7b344203be0a9b4b7856720c",t:"F1 2023 McLaren MCL60",y:2023},astonmartin:{id:"fd06e59fbf1a41cc9012db58ac98edc0",t:"F1 2022 Aston Martin Cognizant AMR22 v2",y:2022},
+ racingbulls:{id:"e15675a76ea9422b877ea4145313584b",t:"F1 2021 AlphaTauri AT02 (the team's predecessor)",y:2021}};
+const Empty=({t,cmd})=>e("div",{className:"panel p-6"},e("h3",{className:"disp text-2xl"},t),e("pre",{className:"mono text-xs mt-3 text-white/80"},cmd));
+function RealModel({k,T}){const m=SKFB[k],[on,setOn]=useState(false),A=(h,l)=>e("a",{href:h,target:"_blank",rel:"noopener noreferrer",className:"underline"},l);
+ return e("div",null,on?e("iframe",{title:m.t+" 3D model",src:"https://sketchfab.com/models/"+m.id+"/embed?autostart=1&ui_theme=dark",allow:"autoplay; fullscreen; xr-spatial-tracking",allowFullScreen:true,className:"w-full aspect-[16/10] border-0 block"}):
+  e("div",{className:"w-full aspect-[16/10] grid place-items-center text-center px-6 relative overflow-hidden",style:{background:grad(T.c),color:"#fff"}},e("div",{className:"absolute inset-0 pointer-events-none",style:DOTS}),
+   e("div",{className:"relative"},e("div",{className:"w-2/3 max-w-sm mx-auto"},e(CarArt,{c:mixc(T.c,"#000000",.6),no:T.dr[0][1]})),
+    e("button",{onClick:()=>setOn(true),className:"sweep mt-4 px-5 py-3 mono text-xs font-extrabold",style:{background:"rgba(0,0,0,.55)",border:"1px solid rgba(255,255,255,.5)",color:"#fff"}},e("span",null,"LOAD REAL 3D MODEL")),
+    e("p",{className:"mono text-[10px] mt-3 opacity-80"},"LOADS THE THIRD-PARTY SKETCHFAB VIEWER"))),
+  e("p",{className:"px-2 pt-2 mono text-[10px] text-[#8A90A0]"},"MODEL: "+m.t+" by ",A("https://sketchfab.com/excalibur","Excalibur")," on ",A("https://sketchfab.com/models/"+m.id,"Sketchfab"),". FAN-MADE"+(m.y<2026?" · "+m.y+" SPEC, NOT THE 2026 CAR":"")+". CHECK THE LICENCE ON THE MODEL PAGE BEFORE REUSING IT."))}
+function TeamCard({tk,active,onPick}){const T=TINFO[tk],f=CARFILE[tk]||tk;
+ return e("button",{onClick:onPick,"aria-pressed":active,className:"group relative overflow-hidden text-left h-56 transition-transform duration-300 hover:-translate-y-1",style:{background:grad(T.c),color:"#fff",outline:active?"3px solid #fff":"none",outlineOffset:"-3px"}},
+  e("div",{className:"absolute inset-0 pointer-events-none",style:DOTS}),
+  e("div",{className:"relative p-5"},e("h3",{className:"text-2xl font-extrabold leading-none"},TSHORT[tk]),
+   e("div",{className:"flex flex-wrap gap-x-4 gap-y-1 mt-3 text-sm"},T.dr.map(([nm])=>{const[a,...r]=nm.split(" ");return e("span",{key:nm,className:"flex items-center gap-2"},e("span",{className:"w-6 h-6 rounded-full overflow-hidden inline-block",style:{background:"rgba(0,0,0,.3)"}},e(Tile,{name:nm})),a+" ",e("b",null,r.join(" ").toUpperCase()))}))),
+  e("div",{className:"absolute inset-x-4 bottom-2 h-28 transition-transform duration-500 group-hover:translate-x-3"},e(Pic,{srcs:["./img/cars/"+f+".png","./img/cars/"+f+".jpg","./img/cars/"+f+".svg"],alt:T.n+" car",cls:"object-contain object-bottom"},e("div",{className:"h-full grid place-items-center"},e("div",{className:"w-3/4"},e(CarArt,{c:mixc(T.c,"#000000",.6),no:T.dr[0][1]}))))))}
+function DriverCard({name,no,tk,onClick}){const T=TINFO[tk],ky=key(name),sl=slug(ky),[a,...r]=name.split(" ");
+ return e("button",{onClick,className:"group relative overflow-hidden text-left h-64 transition-transform duration-300 hover:-translate-y-1",style:{background:grad(T.c),color:"#fff"},"aria-label":name},
+  e("div",{className:"absolute inset-0 pointer-events-none",style:DOTS}),
+  e("div",{className:"absolute right-0 bottom-0 h-[112%] w-3/5 transition-transform duration-500 origin-bottom group-hover:scale-105"},e(Pic,{srcs:["./img/drivers/"+sl+".png","./img/drivers/"+sl+".jpg","./img/drivers/"+sl+".svg"],alt:name,cls:"object-contain object-bottom"},null)),
+  e("div",{className:"relative p-5"},e("p",{className:"text-lg leading-none opacity-90"},a),e("p",{className:"text-2xl font-extrabold leading-tight"},r.join(" ")),e("p",{className:"text-sm mt-1 opacity-90"},TSHORT[tk]),e("p",{className:"disp text-5xl mt-3"},no)),
+  e("span",{className:"absolute left-5 bottom-4 text-2xl",title:NATN[NAT[ky]]||""},flag(NAT[ky])))}
+function Drivers(){const[sel,setSel]=useState(null),ss=useJson("/api/seasons"),season=ss.d&&ss.d[0],st=useJson(season?"/api/standings/"+season:null),dr=useJson(season?"/api/drivers/"+season:null);
+ const all=TORDER.flatMap(tk=>TINFO[tk].dr.map(([n,no])=>({n,no,tk})));
+ if(sel){const d=all.find(x=>x.n===sel),T=TINFO[d.tk],ky=key(d.n),sl=slug(ky),[a,...r]=d.n.split(" "),x=(dr.d||[]).find(z=>key(z.driver)===ky),row=(st.d||[]).find(z=>key(z.driver)===ky);
+  return e("div",{className:"space-y-6 tabin"},e("button",{onClick:()=>setSel(null),className:"mono text-xs tracking-widest hover:text-[#E10600] transition-colors"},"← ALL DRIVERS"),
+   e("div",{className:"relative overflow-hidden",style:{background:grad(T.c),color:"#fff",minHeight:340}},e("div",{className:"absolute inset-0 pointer-events-none",style:DOTS}),
+    e("div",{className:"absolute right-[8%] top-1/2 -translate-y-1/2 disp text-[13rem] leading-none select-none",style:{color:"transparent",WebkitTextStroke:"6px rgba(0,0,0,.28)"}},d.no),
+    e("div",{className:"absolute right-6 bottom-0 h-[105%] w-1/2"},e(Pic,{srcs:["./img/drivers/"+sl+".png","./img/drivers/"+sl+".jpg","./img/drivers/"+sl+".svg"],alt:d.n,cls:"object-contain object-bottom"},null)),
+    e("div",{className:"relative p-8 sm:p-12"},e("p",{className:"text-3xl italic"},a),e("h2",{className:"disp text-6xl sm:text-7xl leading-none"},r.join(" ")),
+     e("p",{className:"mt-4 flex flex-wrap items-center gap-3 text-sm"},e("span",null,flag(NAT[ky])+" "+(NATN[NAT[ky]]||"")),e("span",{className:"opacity-60"},"|"),e("span",null,T.n),e("span",{className:"opacity-60"},"|"),e("b",null,"#"+d.no)))),
+   e("div",{className:"flex flex-wrap gap-2"},e(Stat,{l:"CHAMPIONSHIP",v:row?"P"+row.position:"--"}),e(Stat,{l:"POINTS",v:row?row.points:"--"}),e(Stat,{l:"WINS",v:row?row.wins:"--"}),e(Stat,{l:"TEAM PRINCIPAL",v:T.tp.split(" (")[0].split(" · ")[0]})),
+   e("div",{className:"panel p-5"},dr.err||!x?e("p",{className:"text-sm text-white/60"},"Season stats load from your API (python -m src.data)."):e(DriverDetail,{x,c:T.c}))) }
+ return e("div",{className:"grid sm:grid-cols-2 lg:grid-cols-4 gap-4"},all.map(d=>e(DriverCard,{key:d.n,name:d.n,no:d.no,tk:d.tk,onClick:()=>{setSel(d.n);window.scrollTo&&scrollTo({top:document.getElementById("tabs").offsetTop-70,behavior:"smooth"})}})))}
+function RaceCard({r,tag,win}){const c=CN[r.country]||r.country;
+ return e("div",{className:"relative overflow-hidden h-72 transition-transform duration-300 hover:-translate-y-1",style:{background:"linear-gradient(135deg,#1b1e27,#4a1212)",color:"#fff"}},
+  e("div",{className:"absolute inset-0"},e(Pic,{srcs:["./img/circuits/"+r.circuit_id+".jpg"],alt:r.circuit_name,cls:"object-center"},null)),
+  e("div",{className:"absolute inset-0",style:{background:"linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.1) 70%)"}}),e("div",{className:"absolute inset-0 pointer-events-none",style:DOTS}),
+  tag&&e("span",{className:"absolute left-4 top-3 mono text-[10px] tracking-widest px-2 py-1",style:{background:"#E10600"}},tag),
+  e("div",{className:"absolute inset-x-0 bottom-0 p-5"},e("p",{className:"mono text-[11px] tracking-widest opacity-80"},"ROUND "+r.round),e("h3",{className:"disp text-4xl leading-none"},c),e("p",{className:"mono text-xs mt-1 opacity-90"},rng(r.date)+(r.sprint?" · SPRINT":"")),win&&e("p",{className:"mono text-[11px] mt-2",style:{color:"#FACC15"}},"WINNER · "+win)))}
+function Schedule(){const ss=useJson("/api/seasons"),season=(ss.d&&ss.d[0])||new Date().getFullYear(),sc=useJson(ss.done?"/api/schedule/"+season:null),rc=useJson(ss.done?"/api/races/"+season:null);
+ if(sc.err)return e(Empty,{t:"The race calendar needs one download",cmd:"python -m src.data"});
+ if(!sc.d)return e("p",{className:"mono text-sm text-[#8A90A0]"},"LOADING CALENDAR...");
+ const races=sc.d,today=new Date().toISOString().slice(0,10),win=Object.fromEntries((rc.d||[]).map(x=>[x.round,x.winner])),i=races.findIndex(r=>r.date>=today),n=i<0?races.length:i,
+  cards=[[races[n-1],"PREVIOUS"],[races[n],"NEXT"],[races[n+1],"UPCOMING"],[races[n+2],"UPCOMING"]].filter(x=>x[0]);
+ return e("div",{className:"space-y-8"},
+  e("div",{className:"grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_1fr]"},cards.map(([r,t])=>e(RaceCard,{key:r.round,r,tag:t,win:t==="PREVIOUS"?win[r.round]:null}))),
+  e("div",{className:"panel"},e("p",{className:"px-4 py-3 border-b border-white/10 mono text-[11px] tracking-widest text-[#8A90A0]"},season+" CALENDAR · "+races.length+" ROUNDS"),
+   races.map(r=>{const past=r.date<today;return e("div",{key:r.round,className:"row grid grid-cols-[2.5rem_6rem_1fr] md:grid-cols-[2.5rem_8rem_1.2fr_1.2fr_1fr] items-center gap-3 px-4 py-3 border-b border-white/10 last:border-0 mono text-xs",style:{opacity:past?.75:1}},
+    e("b",{className:"text-[#E10600]"},"R"+r.round),e("span",null,rng(r.date)),e("span",{className:"disp text-lg truncate"},r.race_name),e("span",{className:"hidden md:block text-[#8A90A0] truncate"},r.circuit_name+" · "+r.locality),e("span",{className:"hidden md:block text-right"},win[r.round]?"🏁 "+win[r.round]:past?"":r.sprint?"SPRINT WEEKEND":""))})))}
+function Circuits(){const cs=useJson("/api/circuits"),ss=useJson("/api/seasons"),season=(ss.d&&ss.d[0])||new Date().getFullYear(),sc=useJson(ss.done?"/api/schedule/"+season:null),[q,setQ]=useState(""),[scope,setScope]=useState("cal");
+ if(cs.err)return e(Empty,{t:"Circuits need one download (about 10 minutes)",cmd:"python scripts/fetch_circuits.py"});
+ if(!cs.d)return e("p",{className:"mono text-sm text-[#8A90A0]"},"LOADING CIRCUITS...");
+ const cal=new Set((sc.d||[]).map(r=>r.circuit_id)),all=cs.d.circuits,sk=cal.size?scope:"all",list=all.filter(c=>(sk==="all"||cal.has(c.id))&&(c.name+" "+c.locality+" "+c.country).toLowerCase().includes(q.toLowerCase()));
+ return e("div",{className:"space-y-5"},
+  e("div",{className:"flex flex-wrap items-center gap-3"},
+   cal.size>0&&e("div",{className:"flex"},[["cal",season+" calendar ("+cal.size+")"],["all","All circuits ("+all.length+")"]].map(([k,l])=>e("button",{key:k,onClick:()=>setScope(k),"aria-pressed":sk===k,className:"mono text-xs px-4 py-2 border border-white/20 transition-colors "+(sk===k?"bg-[#E10600]":"hover:bg-white/10"),style:sk===k?{color:"#fff",borderColor:"#E10600"}:null},l))),
+   e("input",{value:q,onChange:x=>setQ(x.target.value),placeholder:"Search circuit, city or country...","aria-label":"Search circuits",className:"flex-1 min-w-[12rem] mono text-sm px-4 py-2 border border-white/20 bg-transparent outline-none focus:border-[#E10600]"})),
+  e("div",{className:"grid sm:grid-cols-2 lg:grid-cols-3 gap-4"},list.map(c=>e("div",{key:c.id,className:"group relative overflow-hidden h-56 transition-transform duration-300 hover:-translate-y-1",style:{background:"linear-gradient(135deg,#14171f,#3a1010)",color:"#fff"}},
+    e("div",{className:"absolute inset-0"},e(Pic,{srcs:["./img/circuits/"+c.id+".jpg"],alt:c.name,cls:"object-center"},null)),
+    e("div",{className:"absolute inset-0",style:{background:"linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.4))"}}),
+    c.path&&e("svg",{viewBox:c.viewBox,className:"absolute right-3 top-3 w-1/2 h-32 transition-transform duration-500 group-hover:scale-110","aria-label":c.name+" track outline"},e("path",{d:c.path,fill:"none",stroke:"#fff",strokeWidth:6,strokeLinejoin:"round"}),e("path",{d:c.path,fill:"none",stroke:R,strokeWidth:3,strokeLinejoin:"round"})),
+    e("div",{className:"absolute inset-x-0 bottom-0 p-4"},e("h3",{className:"disp text-2xl leading-tight"},c.name),e("p",{className:"mono text-[11px] opacity-85"},c.locality+", "+c.country),
+     e("p",{className:"mono text-[10px] mt-1 opacity-80"},[cal.has(c.id)?"ON "+season+" CALENDAR":"",c.path&&!c.closed?"OUTLINE PARTIAL":"",!c.path?"NO OUTLINE":"",c.length_m?"≈"+(c.length_m/1000).toFixed(2)+" KM":""].filter(Boolean).join(" · ")),
+     e("a",{href:"https://www.openstreetmap.org/?mlat="+c.lat+"&mlon="+c.long+"#map=15/"+c.lat+"/"+c.long,target:"_blank",rel:"noopener noreferrer",className:"mono text-[10px] underline opacity-80 hover:opacity-100"},"OPEN MAP ↗"))))),
+  list.length===0&&e("p",{className:"mono text-sm text-[#8A90A0]"},"NO CIRCUIT MATCHES."),
+  e("p",{className:"mono text-[10px] text-[#8A90A0]"},"CIRCUIT LIST: JOLPICA/ERGAST · OUTLINES: © OPENSTREETMAP CONTRIBUTORS (ODBL), BEST EFFORT · PHOTOS ONLY IF YOU ADD LICENSED FILES TO ./img/circuits/"))}
+
+function ThemeBtn(){const[t,setT]=useState(()=>document.documentElement.classList.contains("light")?"light":"dark"),L=t==="light";
+ const flip=()=>{const n=L?"dark":"light",c=document.documentElement.classList;c.remove("light","dark");c.add(n);try{localStorage.setItem("f1-theme",n)}catch(_){}setT(n)};
+ return e("button",{onClick:flip,"aria-label":"Switch to "+(L?"dark":"light")+" theme","aria-pressed":L,title:"Switch theme",className:"relative inline-flex h-8 w-14 items-center border border-white/20 transition-colors hover:border-[#E10600]"},
+  e("i",{className:"absolute top-0.5 bottom-0.5 w-6 bg-[#E10600] transition-transform duration-300",style:{transform:L?"translateX(1.75rem)":"translateX(.125rem)"}}),
+  e("span",{className:"relative z-10 grid w-7 place-items-center",style:{color:L?"var(--muted)":"#fff"}},e(Icon,{n:"moon",s:14})),
+  e("span",{className:"relative z-10 grid w-7 place-items-center",style:{color:L?"#fff":"var(--muted)"}},e(Icon,{n:"sun",s:14})))}
+function StatusBadge(){const[s,setS]=useState(null);
+ useEffect(()=>{let off=false;const go=()=>fetch("/api/status").then(r=>r.ok?r.json():null).then(j=>{if(!off)setS(j)}).catch(()=>{});go();const id=setInterval(go,60000);return()=>{off=true;clearInterval(id)}},[]);
+ return s&&s.last_race?e("span",{className:"hidden md:inline mono text-[10px] tracking-widest text-[#8A90A0]",title:"Data refreshes automatically"},"DATA · R"+s.last_race.round+" "+s.last_race.race_name.replace(" Grand Prix"," GP").toUpperCase()):null}
+function useAutoRefresh(){const[note,setNote]=useState(null),base=useRef(null);
+ useEffect(()=>{let off=false;const poll=()=>fetch("/api/status").then(r=>r.ok?r.json():null).then(j=>{if(off||!j)return;if(base.current===null){base.current=j.version;return}if(j.version!==base.current){base.current=j.version;setNote("New race data available. Refreshing...");setTimeout(()=>location.reload(),2500)}}).catch(()=>{});poll();const id=setInterval(poll,60000);return()=>{off=true;clearInterval(id)}},[]);
+ return note}
+function Ask(){const[q,setQ]=useState(""),[busy,setBusy]=useState(false),[res,setRes]=useState(null),[err,setErr]=useState(null);
+ const SUG=["Who won the last race?","How many races has Max Verstappen won this season?","Which engine does Aston Martin use and who builds it?","How accurate was the model on the last race?","Who is the Ferrari team principal?","Who leads the championship?"];
+ const go=async t=>{const text=(t||q).trim();if(text.length<3)return;setQ(text);setBusy(true);setErr(null);
+  try{const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:text})});
+   if(!r.ok)throw new Error(r.status===503?"The knowledge base is empty. Run python -m src.data first.":r.status===429?"Too many questions. Wait a minute.":"Request failed ("+r.status+")");setRes(await r.json())}catch(x){setErr(x.message);setRes(null)}setBusy(false)};
+ return e("div",{className:"space-y-5"},
+  e("div",{className:"flex gap-2"},e("input",{value:q,onChange:x=>setQ(x.target.value),onKeyDown:x=>{if(x.key==="Enter")go()},maxLength:300,placeholder:"Ask about races, wins, standings, teams, engines or predictions...","aria-label":"Question",className:"flex-1 mono text-sm px-4 py-3 border border-white/20 bg-transparent outline-none focus:border-[#E10600]"}),
+   e("button",{onClick:()=>go(),disabled:busy,className:"sweep bg-[#E10600] mono text-xs font-extrabold px-6","aria-label":"Ask"},e("span",null,busy?"SEARCHING...":"ASK"))),
+  e("div",{className:"flex flex-wrap gap-2"},SUG.map(s=>e("button",{key:s,onClick:()=>go(s),className:"mono text-[11px] px-3 py-2 border border-white/20 hover:bg-white/10 transition-colors text-left"},s))),
+  err&&e("p",{className:"mono text-sm",style:{color:"#F87171"}},err),
+  res&&e("div",{className:"panel p-5 tabin space-y-4"},
+   e("div",{className:"flex flex-wrap items-center gap-2"},e("span",{className:"mono text-[10px] tracking-widest border border-white/20 px-2 py-1"},res.mode==="llm"?"ANSWER WRITTEN BY "+(res.model||"LLM").toUpperCase()+" FROM THE SOURCES BELOW":res.mode==="extractive"?"BEST MATCHING PASSAGES (NO LLM KEY SET)":"NO MATCH"),res.note&&e("span",{className:"mono text-[10px]",style:{color:"#FACC15"}},res.note)),
+   e("p",{className:"text-lg leading-relaxed whitespace-pre-line"},res.answer),
+   res.sources.length>0&&e("div",null,e("p",{className:"mono text-[11px] tracking-widest text-[#E10600] mb-2"},"SOURCES (RETRIEVED FROM YOUR DATA)"),
+    res.sources.map((s,i)=>e("details",{key:s.id,className:"border-t border-white/10 py-2"},e("summary",{className:"cursor-pointer mono text-xs"},"["+(i+1)+"] "+s.title,e("span",{className:"text-[#8A90A0]"},"  ·  "+s.source+"  ·  relevance "+s.score)),e("p",{className:"text-sm text-white/70 mt-2"},s.text))))),
+  e("p",{className:"mono text-[10px] text-[#8A90A0]"},"RAG: YOUR QUESTION IS MATCHED AGAINST RACE RESULTS, DRIVER SEASONS, STANDINGS, PREDICTIONS AND TEAM/ENGINE FACTS ON THE SERVER. ANSWERS ARE ONLY AS CURRENT AS THE LOADED DATA."))}
+
+function Tabs({tab,go}){return e("div",{id:"tabs",className:"sticky z-30 bg-[#0B0C10] border-b border-white/10",style:{top:"calc(58px + env(safe-area-inset-top,0px))"}},
+ e("div",{className:"max-w-7xl mx-auto px-4 flex overflow-x-auto"},[["live","Live"],["schedule","Schedule"],["standings","Standings"],["drivers","Drivers"],["teams","Teams"],["circuits","Circuits"],["predictor","Predictor"],["ask","Ask"]].map(([k,l],i)=>e("button",{key:k,onClick:()=>go(k),"aria-current":tab===k,className:"relative px-5 py-4 mono text-xs tracking-widest uppercase whitespace-nowrap transition-colors "+(tab===k?"text-white":"text-white/50 hover:text-white")},
+  e("span",{className:"text-[#E10600] mr-2"},"0"+(i+1)),l,e("i",{className:"absolute inset-x-0 bottom-0 h-[3px] bg-[#E10600] origin-left transition-transform duration-300",style:{transform:tab===k?"scaleX(1)":"scaleX(0)"}})))))}
+function App(){const refreshNote=useAutoRefresh(),ok=["live","schedule","standings","drivers","teams","circuits","predictor","ask"],[tab,setTab]=useState(()=>{const h0=(location.hash||"").slice(1),h=h0==="garage"?"teams":h0;return ok.includes(h)?h:"live"});
+ const go=k=>{setTab(k);try{history.replaceState(null,"","#"+k)}catch(_){}const t=document.getElementById("tabs");if(t)scrollTo({top:t.offsetTop-70,behavior:"smooth"})};
+ return e(React.Fragment,null,e(Header),e(Hero,{go}),e(Tabs,{tab,go}),refreshNote&&e("div",{className:"fixed bottom-4 left-1/2 -translate-x-1/2 z-50 mono text-xs px-4 py-2",style:{background:"#E10600",color:"#fff"},role:"status"},refreshNote),
+ e("main",{className:"max-w-7xl mx-auto px-4 py-12"},e("div",{key:tab,className:"tabin"},
+  tab==="live"&&e(Live),
+  tab==="schedule"&&e("section",null,e(Head,{no:"02",t:"Race calendar",sub:"PREVIOUS · NEXT · UPCOMING · FULL SEASON"}),e(Schedule)),
+  tab==="standings"&&e("section",null,e(Head,{no:"03",t:"Championship",sub:"DRIVERS + CONSTRUCTORS · CLICK A ROW FOR RACE WINS AND FORM"}),e(Standings)),
+  tab==="predictor"&&e("section",null,e(Head,{no:"04",t:"Podium predictor",sub:"NEXT RACE FORECAST + LAST RACE REPORT CARD"}),e(Predictor)),
+  tab==="drivers"&&e("section",null,e(Head,{no:"04",t:"Drivers",sub:"2026 GRID · CLICK A DRIVER FOR WINS, FORM AND TEAM"}),e(Drivers)),
+  tab==="teams"&&e("section",null,e(Head,{no:"05",t:"Teams",sub:"CARS · REAL 3D MODELS · ENGINES · MANAGERS"}),e(Garage)),
+  tab==="circuits"&&e("section",null,e(Head,{no:"06",t:"Circuits",sub:"EVERY F1 CIRCUIT · OUTLINES FROM OPENSTREETMAP"}),e(Circuits)),
+  tab==="ask"&&e("section",null,e(Head,{no:"06",t:"Ask the paddock",sub:"RAG · ANSWERS GROUNDED IN YOUR OWN DATA, WITH SOURCES"}),e(Ask)))),
+ e("footer",{className:"border-t border-white/10 py-8 text-center mono text-[11px] text-[#8A90A0]"},"APEX // F1 TELEMETRY HUB · UNOFFICIAL FAN PROJECT · ",e("a",{href:"./img/credits.json",className:"underline hover:text-white"},"Photo credits")))}
+ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+</script>
+</body>
+</html>
