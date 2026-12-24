@@ -47,7 +47,7 @@
 
   /* ---------- photos: a picture is only shown if it is approved in /img/credits.json ---------- */
   var manifestP = null;
-  function loadManifest() { return manifestP || (manifestP = fetch("./img/credits.json").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })); }
+  function loadManifest() { return manifestP || (manifestP = fetch("./img/credits.json?v=photo-2").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })); }
   A.resetManifest = function () { manifestP = null; };
   A.usePhotos = function () {
     var st = useState(null), m = st[0], set = st[1];

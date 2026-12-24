@@ -1,24 +1,24 @@
 {
   "drivers/norris.jpg": {
-    "title": "File:2026 Chinese GP - McLaren - Lando Norris - Qualifying.jpg",
-    "author": "Liauzh",
-    "license": "CC BY 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_McLaren_-_Lando_Norris_-_Qualifying.jpg",
-    "verified": "legacy title match"
+    "title": "Lando Norris — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/piastri.jpg": {
-    "title": "File:2026 Chinese GP - McLaren - Oscar Piastri - Qualifying.jpg",
-    "author": "Liauzh",
-    "license": "CC BY 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_McLaren_-_Oscar_Piastri_-_Qualifying.jpg",
-    "verified": "legacy title match"
+    "title": "Oscar Piastri — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/verstappen.jpg": {
-    "title": "File:Max Verstappen with puppet.jpg",
-    "author": "Max Verstappen",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Max_Verstappen_with_puppet.jpg",
-    "verified": "legacy title match"
+    "title": "Max Verstappen — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/hadjar.jpg": {
     "title": "File:Isack Hadjar 2022.JPG",
@@ -28,18 +28,18 @@
     "verified": "legacy title match"
   },
   "drivers/leclerc.jpg": {
-    "title": "File:Général CHARLES-EMMANUEL LECLERC (1772-1802).jpg",
-    "author": "François Kinson",
-    "license": "Public domain",
-    "page": "https://commons.wikimedia.org/wiki/File:G%C3%A9n%C3%A9ral_CHARLES-EMMANUEL_LECLERC_(1772-1802).jpg",
-    "verified": "pending"
+    "title": "Charles Leclerc — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/hamilton.jpg": {
-    "title": "File:Lewis Hamilton Mercedes W08(Ank Kumar, Infosys Limited) 03.jpg",
-    "author": "Ank kumar",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Lewis_Hamilton_Mercedes_W08(Ank_Kumar,_Infosys_Limited)_03.jpg",
-    "verified": "legacy title match"
+    "title": "Lewis Hamilton — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/russell.jpg": {
     "title": "File:George Russell, Silverstone 2021 (51349521638) (cropped).jpg",
@@ -70,18 +70,18 @@
     "verified": "legacy title match"
   },
   "drivers/alonso.jpg": {
-    "title": "File:Alonso-68 (24710447098).jpg",
-    "author": "United Autosports",
-    "license": "CC BY-SA 2.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Alonso-68_(24710447098).jpg",
-    "verified": "pending"
+    "title": "Fernando Alonso — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/stroll.jpg": {
-    "title": "File:Lance Stroll, Formel 3 2015.JPG",
-    "author": "Chris501",
-    "license": "CC BY 3.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Lance_Stroll,_Formel_3_2015.JPG",
-    "verified": "legacy title match"
+    "title": "Lance Stroll — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/lawson.jpg": {
     "title": "File:Liam Lawson at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7793).jpg",
@@ -105,11 +105,11 @@
     "verified": "legacy title match"
   },
   "drivers/bearman.jpg": {
-    "title": "File:2025 Japan GP - Haas - Oliver Bearman - FP2.jpg",
-    "author": "Liauzh",
-    "license": "CC BY-SA 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Haas_-_Oliver_Bearman_-_FP2.jpg",
-    "verified": "legacy title match"
+    "title": "Oliver Bearman — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/gasly.jpg": {
     "title": "File:2026 Chinese GP - Alpine - Pierre Gasly - Qualifying.jpg",
@@ -133,18 +133,18 @@
     "verified": "legacy title match"
   },
   "drivers/bortoleto.jpg": {
-    "title": "File:2026 Chinese GP - Audi - Gabriel Bortoleto - Qualifying.jpg",
-    "author": "Liauzh",
-    "license": "CC BY 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Audi_-_Gabriel_Bortoleto_-_Qualifying.jpg",
-    "verified": "legacy title match"
+    "title": "Gabriel Bortoleto — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/perez.jpg": {
-    "title": "File:2026 Chinese GP - Cadillac - Sergio Perez - FP1.jpg",
-    "author": "Liauzh",
-    "license": "CC BY 4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Cadillac_-_Sergio_Perez_-_FP1.jpg",
-    "verified": "legacy title match"
+    "title": "Sergio Pérez — user-supplied photo",
+    "author": "User-supplied photo",
+    "license": "Licence not specified",
+    "verified": "user supplied",
+    "v": 2
   },
   "drivers/bottas.jpg": {
     "title": "File:Valtteri Bottas at the 2026 Adelaide Motorsport Festival (028A7567).jpg",
