@@ -22,10 +22,37 @@
       <div class="tools"><${Status} /><${ThemeButton} /></div></div></header>`;
   };
   A.Footer = function () {
-    return html`<footer class="footer"><div class="container stack" style=${{ "--gap": "10px" }}>
-      <p>APEX F1 is an unofficial fan project. It is not affiliated with Formula 1, the FIA or any team. Team and driver names are used to identify them.</p>
-      <p>Results and standings: Jolpica (Ergast-compatible) API. Weather: Open-Meteo. Circuit outlines: © OpenStreetMap contributors (ODbL). Portraits: Wikimedia Commons, credited in <a href="./img/credits.json">the photo list</a>. 3D models: Sketchfab, credited on each model. Forecasts are statistical estimates, not facts.</p>
-    </div></footer>`;
+    var groups = [
+      ["Race centre", [["Home", "/"], ["Forecast", "/forecast"], ["Calendar", "/calendar"], ["Standings", "/standings"]]],
+      ["Grid", [["Drivers", "/drivers"], ["Teams", "/teams"], ["Circuits", "/circuits"], ["Ask", "/ask"]]]
+    ];
+    return html`<footer class="footer race-footer">
+      <div class="container">
+        <div class="footer-main">
+          <div class="footer-brand-panel">
+            <a class="footer-brand" href="#/" aria-label="APEX F1 home"><i aria-hidden="true"></i>APEX<span>F1</span></a>
+            <p class="footer-title">Your race centre</p>
+            <p>Podium forecasts, driver profiles and the latest results from the grid.</p>
+            <a class="footer-cta" href="#/forecast">Explore forecasts <span aria-hidden="true">↗</span></a>
+          </div>
+          ${groups.map(function (g) { return html`<nav key=${g[0]} class="footer-group" aria-label=${g[0]}>
+            <h2>${g[0]}</h2>${g[1].map(function (l) { return html`<a key=${l[1]} href=${"#" + l[1]}>${l[0]} <span aria-hidden="true">›</span></a>`; })}
+          </nav>`; })}
+          <div class="footer-group">
+            <h2>Project &amp; credits</h2>
+            <a href="https://github.com/Takumi1421/f1-podium-predictor-site" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+            <a href="./img/credits.json" target="_blank" rel="noopener noreferrer">Photo credits <span aria-hidden="true">↗</span></a>
+            <a href="#/forecast">Model forecast <span aria-hidden="true">›</span></a>
+            <p class="footer-sources">Results and standings from Jolpica. Weather from Open-Meteo. Circuit outlines © OpenStreetMap contributors.</p>
+          </div>
+        </div>
+        <div class="footer-stripe" aria-hidden="true"><span></span><b>APEX F1</b></div>
+        <div class="footer-bottom">
+          <p>APEX F1 · Unofficial fan project. Not affiliated with Formula 1, the FIA or any team. Forecasts are statistical estimates.</p>
+          <button class="footer-top" type="button" onClick=${function () { window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>Back to top ↑</button>
+        </div>
+      </div>
+    </footer>`;
   };
 
   /* reload the page when the server reports new data (the server's data version changes) */
