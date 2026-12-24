@@ -29,136 +29,135 @@
     return html`<div><small>Forecast for race day</small><b class="num">${Math.round(w.temperature_min_c)}–${Math.round(w.temperature_max_c)} °C, ${w.precipitation_probability_max}% rain, wind ${Math.round(w.wind_speed_max_kmh)} km/h</b></div>`;
   }
 
-  function loadYouTubeAPI() {
-    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-    if (!window.apexYouTubeAPI) window.apexYouTubeAPI = new Promise((resolve, reject) => {
-      const previous = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (previous) previous(); resolve(window.YT); };
-      const script = document.createElement("script");
-      script.src = "https://www.youtube.com/iframe_api";
-      script.onerror = () => { window.apexYouTubeAPI = null; reject(new Error("YouTube API unavailable")); script.remove(); };
-      document.head.appendChild(script);
-    });
-    return window.apexYouTubeAPI;
+  function StartGantry({ phase }) {
+    return html`<div class=${"gantry-wrap " + (phase >= 6 ? "departing" : "")} aria-hidden="true">
+      <svg class="start-gantry" viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#777e86"/><stop offset=".25" stopColor="#30363e"/><stop offset=".7" stopColor="#11151a"/><stop offset="1" stopColor="#535b64"/>
+          </linearGradient>
+          <radialGradient id="lamp-off"><stop offset="0" stopColor="#454a50"/><stop offset=".55" stopColor="#1f2329"/><stop offset="1" stopColor="#090b0e"/></radialGradient>
+          <radialGradient id="lamp-red"><stop offset="0" stopColor="#fff0ce"/><stop offset=".25" stopColor="#ff6b4b"/><stop offset=".6" stopColor="#ff271b"/><stop offset="1" stopColor="#640a05"/></radialGradient>
+          <radialGradient id="lamp-green"><stop offset="0" stopColor="#edffdc"/><stop offset=".25" stopColor="#a1ff99"/><stop offset=".6" stopColor="#20ed62"/><stop offset="1" stopColor="#07351b"/></radialGradient>
+          <g id="lamp-housing">
+            <path d="M25 0v16h16V0" fill="#272d34" stroke="#747b83" strokeWidth="2"/>
+            <rect y="13" width="66" height="159" rx="10" fill="url(#steel)" stroke="#777e85" strokeWidth="2"/>
+            <circle cx="7" cy="20" r="2" fill="#939aa1"/><circle cx="59" cy="164" r="2" fill="#939aa1"/>
+          </g>
+          <g id="lamp-rim">
+            <circle r="27" fill="#0a0d11" stroke="#737a81" strokeWidth="2"/>
+            <circle r="23" fill="#171b20" stroke="#30363c" strokeWidth="2"/>
+          </g>
+          <g id="lamp-visor">
+            <circle r="13" fill="none" stroke="#fff" opacity=".16"/><circle r="7" fill="none" stroke="#fff" opacity=".18"/>
+            <path d="M-26 -4Q-25 -34 0 -34Q25 -34 26 -4Q13 -20 0 -21Q-13 -20 -26 -4Z" fill="#101419" stroke="#40474e" strokeWidth="1.5"/>
+          </g>
+        </defs>
+        <path d="M12 24H748V49H12Z" fill="url(#steel)" stroke="#858b92" strokeWidth="2"/>
+        <path d="M12 21H748M12 51H748" stroke="#15191e" strokeWidth="5"/>
+        ${Array.from({length:20}, (_,i) => html`<path key=${i} d=${"M"+(18+i*36)+" 45l26 -17"} stroke="#777e86" strokeWidth="3"/>`)}
+        <path d="M12 13v48M748 13v48" stroke="#242930" strokeWidth="12"/>
+        ${[0,1,2,3,4].map(i => {
+          const state = phase >= 6 ? "green" : phase > i ? "red" : "off";
+          return html`<g key=${i} transform=${"translate("+(172+i*86)+" 43)"}>
+            <use href="#lamp-housing"/>
+            ${[53,127].map(y => html`<g key=${y} transform=${"translate(33 "+y+")"}>
+              <use href="#lamp-rim"/>
+              <circle r="19" fill=${"url(#lamp-"+state+")"} class=${"gantry-lens "+state}/>
+              <use href="#lamp-visor"/>
+            </g>`)}
+          </g>`;
+        })}
+      </svg>
+    </div>`;
   }
 
-  function RaceHighlights() {
+  function RaceHighlights({ race }) {
     const { useEffect, useRef } = A.R;
-    const [clip, setClip] = useState({video_id:"gYVEQWkpIMA", title:"Race Highlights | 2026 Abu Dhabi Grand Prix", race_name:"Abu Dhabi Grand Prix", race_date:"2026-12-06",
-      playback:{video_id:"elY3Uy4AwdY",source:"Sky Sports F1",title:"Abu Dhabi Grand Prix Extended Highlights"}});
-    const [inView, setInView] = useState(false), [phase, setPhase] = useState(0);
-    const [started, setStarted] = useState(false), [run, setRun] = useState(0);
-    const [error, setError] = useState(""), [ready, setReady] = useState(false);
-    const [sound, setSound] = useState(false), [blocked, setBlocked] = useState(false);
-    const [localUrl, setLocalUrl] = useState("");
-    const stage = useRef(null), host = useRef(null), player = useRef(null), localVideo = useRef(null), visible = useRef(false);
-    useEffect(() => () => { if (localUrl) URL.revokeObjectURL(localUrl); }, [localUrl]);
-    const videoId = clip.playback?.video_id || clip.video_id;
-    const source = clip.playback?.source || "Formula 1";
+    const [phase, setPhase] = useState(0), [run, setRun] = useState(0);
+    const [inView, setInView] = useState(false), [url, setUrl] = useState("");
+    const [playing, setPlaying] = useState(false), [muted, setMuted] = useState(true);
+    const [message, setMessage] = useState("");
+    const stage = useRef(null), video = useRef(null), localUrl = useRef(""), autoPaused = useRef(false);
+    const winner = race?.results?.[0], team = winner ? A.dcol(winner.driver, null, winner.constructor) : "#3872b9";
     useEffect(() => {
       let live = true;
-      const accept = j => {
-        if (live && j && /^[A-Za-z0-9_-]{11}$/.test(j.video_id || "")) {
-          setClip(old => (j.published_at || j.race_date || "") >= (old.published_at || old.race_date || "") ? j : old);
-        }
-      };
-      fetch("./api/highlights.json").then(r => r.ok ? r.json() : null).then(accept).catch(() => {});
-      fetch("https://raw.githubusercontent.com/Takumi1421/f1-podium-predictor-site/main/api/highlights.json?t=" + Math.floor(Date.now()/600000))
-        .then(r => r.ok ? r.json() : null).then(accept).catch(() => {});
-      return () => { live = false; };
+      fetch("./media/highlights.mp4", {method:"HEAD"}).then(r => {
+        if (live && r.ok && (r.headers.get("content-type") || "").startsWith("video/") && !localUrl.current) setUrl("./media/highlights.mp4");
+      }).catch(() => {});
+      return () => { live = false; if (localUrl.current) URL.revokeObjectURL(localUrl.current); };
     }, []);
     useEffect(() => {
-      if (!("IntersectionObserver" in window)) { visible.current = true; setInView(true); return; }
-      const observer = new IntersectionObserver(entries => {
-        const on = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.12;
-        visible.current = on; setInView(on);
-        if (!on) { player.current?.pauseVideo?.(); localVideo.current?.pause(); }
-      }, {threshold:0.12});
+      if (!("IntersectionObserver" in window)) { setInView(true); return; }
+      const observer = new IntersectionObserver(([entry]) => {
+        const on = entry.isIntersecting && entry.intersectionRatio >= .12;
+        setInView(on);
+        if (!on && video.current && !video.current.paused) { autoPaused.current = true; video.current.pause(); }
+      }, {threshold:.12});
       observer.observe(stage.current);
       return () => observer.disconnect();
     }, []);
     useEffect(() => {
-      if (started || !inView) return;
+      if (!inView || phase >= 7) return;
       const timers = [];
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setPhase(7); return; }
       setPhase(0);
-      if (reduced) {
-        timers.push(setTimeout(() => setPhase(6), 100));
-        timers.push(setTimeout(() => setStarted(true), 400));
-      } else {
-        for (let i=1;i<=5;i++) timers.push(setTimeout(() => setPhase(i), 450*i));
-        timers.push(setTimeout(() => setPhase(6), 2850));
-        timers.push(setTimeout(() => setStarted(true), 3500));
-      }
+      for (let i=1;i<=5;i++) timers.push(setTimeout(() => setPhase(i), i*320));
+      timers.push(setTimeout(() => setPhase(6), 1950));
+      timers.push(setTimeout(() => setPhase(7), 2550));
       return () => timers.forEach(clearTimeout);
-    }, [inView, started, run]);
+    }, [inView, run]);
     useEffect(() => {
-      if (!started || localUrl || !host.current) return;
-      let live = true, instance;
-      setError(""); setReady(false); setSound(false); setBlocked(false);
-      loadYouTubeAPI().then(YT => {
-        if (!live || !host.current) return;
-        const target = document.createElement("div");
-        host.current.replaceChildren(target);
-        instance = new YT.Player(target, {
-          host:"https://www.youtube-nocookie.com", videoId,
-          playerVars:{autoplay:0,playsinline:1,origin:location.origin,rel:0},
-          events:{
-            onReady:e => {
-              if (!live) return;
-              player.current = e.target; setReady(true);
-              if (visible.current) { e.target.mute(); e.target.playVideo(); }
-            },
-            onStateChange:e => { if (live && e.data === 1) setBlocked(false); },
-            onAutoplayBlocked:() => { if (live) setBlocked(true); },
-            onError:e => {
-              if (live) setError([101,150].includes(e.data)
-                ? "The rights holder does not allow this video to play on this website."
-                : "YouTube could not play this video here (error " + e.data + ").");
-            }
-          }
-        });
-      }).catch(() => { if (live) setError("The YouTube player could not load. Check your connection or content blocker."); });
-      return () => {
-        live = false;
-        if (instance) { try { instance.destroy(); } catch (_) {} }
-        player.current = null;
-      };
-    }, [started, videoId, run, localUrl]);
-    const chooseFile = e => {
-      const file = e.target.files?.[0];
-      if (file) setLocalUrl(URL.createObjectURL(file));
+      if (!video.current || phase < 7 || !inView) return;
+      if (autoPaused.current || !playing) {
+        autoPaused.current = false;
+        video.current.play().catch(() => setMessage("Press play to start the video."));
+      }
+    }, [phase, url, inView]);
+    const choose = e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      if (localUrl.current) URL.revokeObjectURL(localUrl.current);
+      localUrl.current = URL.createObjectURL(file);
+      setUrl(localUrl.current); setPlaying(false); setMessage("");
     };
-    const replay = () => { setStarted(false); setPhase(0); setRun(n => n+1); };
-    const withSound = () => {
-      if (!player.current) return;
-      player.current.unMute(); player.current.setVolume(100); player.current.playVideo();
-      setSound(true); setBlocked(false);
+    const sound = () => {
+      if (!video.current) return;
+      video.current.muted = !video.current.muted;
+      setMuted(video.current.muted);
+      if (video.current.paused) video.current.play().catch(() => {});
     };
-    return html`<section class="highlights-feature" aria-label="Latest race highlights">
-      <div class="highlights-stage" ref=${stage}>
-        ${started ? localUrl ? html`<video class="highlights-local-video" ref=${localVideo} src=${localUrl} controls autoPlay playsInline />` : html`<div class="highlights-player-host" ref=${host}></div>
-          ${error ? html`<div class="highlights-message" role="alert"><h2>Video unavailable</h2><p>${error}</p>
-            <button class="stage-control" onClick=${() => setRun(n => n+1)}>Retry player</button>
-            <label class="stage-control local-video-picker">Choose a video file<input type="file" accept="video/*" onChange=${chooseFile} /></label>
-            <small>Use a video you have permission to play. This file stays in your browser.</small></div>`
-            : blocked ? html`<button class="highlights-sound-prompt" onClick=${withSound}>Play with sound</button>`
-            : ready && !sound ? html`<button class="highlights-enable-sound" onClick=${withSound}>Enable sound</button>` : null}`
-        : html`<div class="start-sequence">
-          <div class="sequence-lights" role="img" aria-label=${phase === 6 ? "Green lights, race start" : phase + " of 5 red lights"}>
-            ${[1,2,3,4,5].map(i => html`<span key=${i} class=${"sequence-light " + (phase === 6 ? "green" : phase >= i ? "red" : "")}></span>`)}
+    const replay = () => {
+      if (video.current) { video.current.pause(); video.current.currentTime = 0; }
+      setPlaying(false); setPhase(0); setRun(n => n+1);
+    };
+    const full = () => { stage.current?.requestFullscreen?.().catch(() => {}); };
+    return html`<section class="race-hero" aria-label="Race centre highlights">
+      <div class="race-hero-stage" ref=${stage} style=${{"--hero-team":team}}>
+        <div class="race-hero-art">
+          <div class="hero-track-lines" aria-hidden="true"></div>
+          <div class="hero-race-copy">
+            <p class="hero-eyebrow"><span></span> APEX F1 · Race centre</p>
+            <h1 class="display">${race?.race_name || "Race highlights"}</h1>
+            ${winner ? html`<p class="hero-winner">Race winner · ${winner.driver}</p>` : null}
+            <div class="hero-actions">
+              ${url && !playing ? html`<button class="hero-action primary" onClick=${() => { if (video.current) { video.current.muted = false; setMuted(false); video.current.play().catch(() => setMessage("Press play to start the video.")); } }}>Play with sound</button>` : null}
+              <label class="hero-action local-video-picker">${url ? "Replace video" : "Choose highlights video"}<input type="file" accept="video/*" onChange=${choose}/></label>
+              <button class="hero-action" onClick=${replay}>Replay start</button>
+            </div>
+            ${!url ? html`<p class="hero-note">Highlights playback requires a video you have permission to use.</p>` : null}
+            ${message ? html`<p class="hero-note" role="status">${message}</p>` : null}
           </div>
-          <p class="sequence-status" aria-live="polite">${phase === 6 ? "Lights green · Start" : "Race start"}</p>
-          <button class="stage-control" onClick=${() => { setPhase(6); setStarted(true); }}>Skip lights</button>
-        </div>`}
-      </div>
-      <div class="highlights-caption">
-        <div><p class="home-kicker">${localUrl ? "Local video preview" : source + " highlights"}</p><h1 class="display">${clip.race_name}</h1></div>
-        <div class="sequence-actions">
-          ${localUrl ? html`<button class="stage-control" onClick=${() => { setLocalUrl(""); setRun(n => n+1); }}>Return to YouTube player</button>` : null}
-          ${started && ready && !error && !localUrl ? html`<button class="stage-control" onClick=${withSound} disabled=${sound}>${sound ? "Sound enabled" : "Enable sound"}</button>` : null}
-          <button class="stage-control" onClick=${replay}>Replay start</button>
-          <button class="stage-control" onClick=${() => stage.current?.requestFullscreen?.().catch(() => {})}>Fullscreen</button>
+          ${winner ? html`<div class="hero-portrait"><${A.Portrait} name=${winner.driver} alt="" /></div>` : null}
+        </div>
+        ${url ? html`<video key=${url} ref=${video} class=${"race-hero-video " + (playing ? "is-playing" : "")}
+          src=${url} muted=${muted} playsInline controls
+          onPlay=${() => { setPlaying(true); setMessage(""); }}
+          onPause=${() => setPlaying(false)} onVolumeChange=${e => setMuted(e.currentTarget.muted)}
+          onError=${() => { setPlaying(false); setMessage("This video format could not be played. Choose another file."); }} />` : null}
+        ${phase < 7 ? html`<${StartGantry} phase=${phase} />` : null}
+        <div class="hero-tools">
+          ${url ? html`<button onClick=${sound}>${muted ? "Enable sound" : "Mute"}</button>` : null}
+          <button onClick=${full}>Fullscreen</button>
         </div>
       </div>
     </section>`;
@@ -239,7 +238,7 @@
     const race = next.data && next.data.race, preds = (pred.data && pred.data.predictions) || [];
     const days = race ? A.daysUntil(race.date) : null;
     return html`<main id="main">
-      <${RaceHighlights} />
+      <${RaceHighlights} race=${last.data} />
       <${HomeFeature} race=${race} predictions=${preds} report=${rep.data} last=${last.data} />
       <${ExploreLinks} />
 
