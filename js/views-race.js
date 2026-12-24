@@ -50,7 +50,9 @@
     const [started, setStarted] = useState(false), [run, setRun] = useState(0);
     const [error, setError] = useState(""), [ready, setReady] = useState(false);
     const [sound, setSound] = useState(false), [blocked, setBlocked] = useState(false);
-    const stage = useRef(null), host = useRef(null), player = useRef(null), visible = useRef(false);
+    const [localUrl, setLocalUrl] = useState("");
+    const stage = useRef(null), host = useRef(null), player = useRef(null), localVideo = useRef(null), visible = useRef(false);
+    useEffect(() => () => { if (localUrl) URL.revokeObjectURL(localUrl); }, [localUrl]);
     const videoId = clip.playback?.video_id || clip.video_id;
     const source = clip.playback?.source || "Formula 1";
     useEffect(() => {
@@ -70,7 +72,7 @@
       const observer = new IntersectionObserver(entries => {
         const on = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.12;
         visible.current = on; setInView(on);
-        if (!on) player.current?.pauseVideo?.();
+        if (!on) { player.current?.pauseVideo?.(); localVideo.current?.pause(); }
       }, {threshold:0.12});
       observer.observe(stage.current);
       return () => observer.disconnect();
@@ -91,7 +93,7 @@
       return () => timers.forEach(clearTimeout);
     }, [inView, started, run]);
     useEffect(() => {
-      if (!started || !host.current) return;
+      if (!started || localUrl || !host.current) return;
       let live = true, instance;
       setError(""); setReady(false); setSound(false); setBlocked(false);
       loadYouTubeAPI().then(YT => {
@@ -122,7 +124,11 @@
         if (instance) { try { instance.destroy(); } catch (_) {} }
         player.current = null;
       };
-    }, [started, videoId, run]);
+    }, [started, videoId, run, localUrl]);
+    const chooseFile = e => {
+      const file = e.target.files?.[0];
+      if (file) setLocalUrl(URL.createObjectURL(file));
+    };
     const replay = () => { setStarted(false); setPhase(0); setRun(n => n+1); };
     const withSound = () => {
       if (!player.current) return;
@@ -131,9 +137,11 @@
     };
     return html`<section class="highlights-feature" aria-label="Latest race highlights">
       <div class="highlights-stage" ref=${stage}>
-        ${started ? html`<div class="highlights-player-host" ref=${host}></div>
+        ${started ? localUrl ? html`<video class="highlights-local-video" ref=${localVideo} src=${localUrl} controls autoPlay playsInline />` : html`<div class="highlights-player-host" ref=${host}></div>
           ${error ? html`<div class="highlights-message" role="alert"><h2>Video unavailable</h2><p>${error}</p>
-            <button class="stage-control" onClick=${() => setRun(n => n+1)}>Retry player</button></div>`
+            <button class="stage-control" onClick=${() => setRun(n => n+1)}>Retry player</button>
+            <label class="stage-control local-video-picker">Choose a video file<input type="file" accept="video/*" onChange=${chooseFile} /></label>
+            <small>Use a video you have permission to play. This file stays in your browser.</small></div>`
             : blocked ? html`<button class="highlights-sound-prompt" onClick=${withSound}>Play with sound</button>`
             : ready && !sound ? html`<button class="highlights-enable-sound" onClick=${withSound}>Enable sound</button>` : null}`
         : html`<div class="start-sequence">
@@ -145,9 +153,10 @@
         </div>`}
       </div>
       <div class="highlights-caption">
-        <div><p class="home-kicker">${source} highlights</p><h1 class="display">${clip.race_name}</h1></div>
+        <div><p class="home-kicker">${localUrl ? "Local video preview" : source + " highlights"}</p><h1 class="display">${clip.race_name}</h1></div>
         <div class="sequence-actions">
-          ${started && ready && !error ? html`<button class="stage-control" onClick=${withSound} disabled=${sound}>${sound ? "Sound enabled" : "Enable sound"}</button>` : null}
+          ${localUrl ? html`<button class="stage-control" onClick=${() => { setLocalUrl(""); setRun(n => n+1); }}>Return to YouTube player</button>` : null}
+          ${started && ready && !error && !localUrl ? html`<button class="stage-control" onClick=${withSound} disabled=${sound}>${sound ? "Sound enabled" : "Enable sound"}</button>` : null}
           <button class="stage-control" onClick=${replay}>Replay start</button>
           <button class="stage-control" onClick=${() => stage.current?.requestFullscreen?.().catch(() => {})}>Fullscreen</button>
         </div>
