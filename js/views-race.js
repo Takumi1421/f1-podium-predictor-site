@@ -31,40 +31,80 @@
 
   function StartGantry({ phase }) {
     return html`<div class=${"gantry-wrap " + (phase >= 6 ? "departing" : "")} aria-hidden="true">
-      <svg class="start-gantry" viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+      <svg class="start-gantry" viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#777e86"/><stop offset=".25" stopColor="#30363e"/><stop offset=".7" stopColor="#11151a"/><stop offset="1" stopColor="#535b64"/>
+          <linearGradient id="beam-metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#8b939a"/><stop offset=".08" stopColor="#444b52"/><stop offset=".19" stopColor="#22282e"/>
+            <stop offset=".7" stopColor="#14181d"/><stop offset=".92" stopColor="#353c43"/><stop offset="1" stopColor="#101419"/>
           </linearGradient>
-          <radialGradient id="lamp-off"><stop offset="0" stopColor="#454a50"/><stop offset=".55" stopColor="#1f2329"/><stop offset="1" stopColor="#090b0e"/></radialGradient>
-          <radialGradient id="lamp-red"><stop offset="0" stopColor="#fff0ce"/><stop offset=".25" stopColor="#ff6b4b"/><stop offset=".6" stopColor="#ff271b"/><stop offset="1" stopColor="#640a05"/></radialGradient>
-          <radialGradient id="lamp-green"><stop offset="0" stopColor="#edffdc"/><stop offset=".25" stopColor="#a1ff99"/><stop offset=".6" stopColor="#20ed62"/><stop offset="1" stopColor="#07351b"/></radialGradient>
-          <g id="lamp-housing">
-            <path d="M25 0v16h16V0" fill="#272d34" stroke="#747b83" strokeWidth="2"/>
-            <rect y="13" width="66" height="159" rx="10" fill="url(#steel)" stroke="#777e85" strokeWidth="2"/>
-            <circle cx="7" cy="20" r="2" fill="#939aa1"/><circle cx="59" cy="164" r="2" fill="#939aa1"/>
+          <linearGradient id="housing-face" x1="0" y1="0" x2="1" y2=".9">
+            <stop offset="0" stopColor="#4d555d"/><stop offset=".13" stopColor="#252a30"/><stop offset=".55" stopColor="#15191e"/>
+            <stop offset=".88" stopColor="#23282e"/><stop offset="1" stopColor="#0d1014"/>
+          </linearGradient>
+          <linearGradient id="visor-metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#555e66"/><stop offset=".18" stopColor="#2d343c"/><stop offset=".65" stopColor="#11151a"/><stop offset="1" stopColor="#07090c"/>
+          </linearGradient>
+          <radialGradient id="glass-off" cx=".34" cy=".22" r=".82">
+            <stop offset="0" stopColor="#343d44"/><stop offset=".24" stopColor="#21272d"/><stop offset=".66" stopColor="#13171b"/><stop offset="1" stopColor="#080a0d"/>
+          </radialGradient>
+          <radialGradient id="glass-red" cx=".46" cy=".43" r=".64">
+            <stop offset="0" stopColor="#ffb298"/><stop offset=".19" stopColor="#ff5038"/><stop offset=".55" stopColor="#f12416"/>
+            <stop offset=".82" stopColor="#8b130d"/><stop offset="1" stopColor="#300b09"/>
+          </radialGradient>
+          <radialGradient id="glass-green" cx=".46" cy=".43" r=".64">
+            <stop offset="0" stopColor="#e3ffb9"/><stop offset=".19" stopColor="#75f98a"/><stop offset=".55" stopColor="#23c95b"/>
+            <stop offset=".82" stopColor="#106633"/><stop offset="1" stopColor="#092718"/>
+          </radialGradient>
+          <pattern id="carbon-weave" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#a1a9b0" opacity=".1"/>
+          </pattern>
+          <pattern id="led-array" width="5" height="5" patternUnits="userSpaceOnUse">
+            <circle cx="2.5" cy="2.5" r="1.15" fill="#fff" opacity=".38"/>
+            <circle cx="2.5" cy="3.4" r="1.1" fill="#240500" opacity=".26"/>
+          </pattern>
+          <filter id="assembly-shadow" x="-25%" y="-35%" width="150%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+          <filter id="signal-bloom" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
+          <g id="signal-module">
+            <path d="M26 0h18v22H26z" fill="url(#beam-metal)" stroke="#646c74" strokeWidth="1.5"/>
+            <path d="M7 18h59l8 8v158l-8 8H7z" fill="#101318" stroke="#515960" strokeWidth="1.5"/>
+            <rect x="0" y="17" width="67" height="173" rx="8" fill="url(#housing-face)" stroke="#697179" strokeWidth="1.5"/>
+            <rect x="2" y="19" width="63" height="169" rx="7" fill="url(#carbon-weave)"/>
+            <path d="M5 25v155M62 25v155" stroke="#788087" opacity=".45"/>
+            ${[[7,25],[60,25],[7,182],[60,182]].map(([x,y]) => html`<g key=${x+"-"+y} transform=${"translate("+x+" "+y+")"}>
+              <circle r="2.8" fill="#0b0e11" stroke="#777e84" strokeWidth="1"/><path d="M-1.4 0h2.8" stroke="#aab0b5" strokeWidth=".8"/>
+            </g>`)}
           </g>
-          <g id="lamp-rim">
-            <circle r="27" fill="#0a0d11" stroke="#737a81" strokeWidth="2"/>
-            <circle r="23" fill="#171b20" stroke="#30363c" strokeWidth="2"/>
+          <g id="signal-rim">
+            <circle r="28" fill="#080a0d" stroke="#626a72" strokeWidth="1.5"/>
+            <circle r="25" fill="url(#visor-metal)" stroke="#090b0e" strokeWidth="2"/>
+            <circle r="22.5" fill="#090b0e" stroke="#41484f" strokeWidth="1"/>
           </g>
-          <g id="lamp-visor">
-            <circle r="13" fill="none" stroke="#fff" opacity=".16"/><circle r="7" fill="none" stroke="#fff" opacity=".18"/>
-            <path d="M-26 -4Q-25 -34 0 -34Q25 -34 26 -4Q13 -20 0 -21Q-13 -20 -26 -4Z" fill="#101419" stroke="#40474e" strokeWidth="1.5"/>
+          <g id="signal-hood">
+            <path d="M-26 1Q-33 -25 -12 -32Q0 -37 16 -30Q32 -22 26 1L21 -8Q17 -24 0 -24Q-17 -24 -21 -8Z"
+              fill="url(#visor-metal)" stroke="#383f46" strokeWidth="1.2"/>
+            <path d="M-22 -17Q-9 -34 10 -29" fill="none" stroke="#737c84" opacity=".55" strokeWidth="1.2"/>
           </g>
         </defs>
-        <path d="M12 24H748V49H12Z" fill="url(#steel)" stroke="#858b92" strokeWidth="2"/>
-        <path d="M12 21H748M12 51H748" stroke="#15191e" strokeWidth="5"/>
-        ${Array.from({length:20}, (_,i) => html`<path key=${i} d=${"M"+(18+i*36)+" 45l26 -17"} stroke="#777e86" strokeWidth="3"/>`)}
-        <path d="M12 13v48M748 13v48" stroke="#242930" strokeWidth="12"/>
+        <path d="M24 36H876V63H24Z M230 70h440v158H230Z" fill="#000" opacity=".4" filter="url(#assembly-shadow)"/>
+        <path d="M8 25H892L900 34H0Z" fill="#555d64" stroke="#70777d" strokeWidth="1"/>
+        <path d="M0 34H900V59H0Z" fill="url(#beam-metal)" stroke="#242a30" strokeWidth="2"/>
+        <path d="M0 38H900M0 55H900" stroke="#858d94" opacity=".5" strokeWidth="1"/>
+        ${Array.from({length:28}, (_,i) => html`<path key=${i} d=${"M"+(i*33+2)+" 52l18 -12"} stroke="#737b82" strokeWidth="2.5" opacity=".65"/>`)}
+        <path d="M0 59H900V64H0Z" fill="#101419"/>
         ${[0,1,2,3,4].map(i => {
           const state = phase >= 6 ? "green" : phase > i ? "red" : "off";
-          return html`<g key=${i} transform=${"translate("+(172+i*86)+" 43)"}>
-            <use href="#lamp-housing"/>
-            ${[53,127].map(y => html`<g key=${y} transform=${"translate(33 "+y+")"}>
-              <use href="#lamp-rim"/>
-              <circle r="19" fill=${"url(#lamp-"+state+")"} class=${"gantry-lens "+state}/>
-              <use href="#lamp-visor"/>
+          return html`<g key=${i} class=${"signal-module " + state} transform=${"translate("+(234+i*90)+" 59)"}>
+            <use href="#signal-module"/>
+            ${[64,143].map(y => html`<g key=${y} transform=${"translate(33.5 "+y+")"}>
+              <use href="#signal-rim"/>
+              <circle r="19.5" fill="url(#glass-off)"/>
+              <g class="signal-illuminated">
+                <circle r="23" class="signal-bloom" filter="url(#signal-bloom)"/>
+                <circle r="19.5" class="signal-glass"/>
+                <circle r="18.5" fill="url(#led-array)" opacity=".7"/>
+              </g>
+              <path d="M-15 -10Q-5 -19 7 -15" fill="none" stroke="#fff" opacity=".2" strokeWidth="2" strokeLinecap="round"/>
+              <use href="#signal-hood"/>
             </g>`)}
           </g>`;
         })}
